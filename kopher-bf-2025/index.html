@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>2025 코페르 블프 분석</title>
+<style>
+  :root {
+    --bg: #f6f6f8;
+    --surface: #ffffff;
+    --surface-2: #f0f1f4;
+    --text: #18181b;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --accent: #ea580c;
+    --accent-soft: #fff7ed;
+    --reel: #7c3aed;
+    --reel-soft: #f5f3ff;
+    --feed: #0284c7;
+    --feed-soft: #f0f9ff;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --shadow: 0 2px 10px rgba(0,0,0,0.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1115;
+      --surface: #181b22;
+      --surface-2: #222630;
+      --text: #f4f4f5;
+      --muted: #9ca3af;
+      --border: #2a2f3a;
+      --accent: #fb923c;
+      --accent-soft: #2b1a10;
+      --reel: #a78bfa;
+      --reel-soft: #221b38;
+      --feed: #38bdf8;
+      --feed-soft: #122636;
+      --green: #34d399;
+      --green-soft: #102820;
+      --shadow: 0 2px 12px rgba(0,0,0,0.3);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: calc(28px + env(safe-area-inset-bottom));
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 16px; }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .head-inner { max-width: 1120px; margin: 0 auto; }
+  h1 { font-size: 18px; margin: 0 0 4px; font-weight: 700; letter-spacing: -0.02em; }
+  .sub { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .stat {
+    background: var(--surface-2);
+    border-radius: 10px;
+    padding: 8px 10px;
+    text-align: center;
+  }
+  .stat strong { display: block; font-size: 15px; font-weight: 700; color: var(--accent); }
+  .stat span { font-size: 11px; color: var(--muted); }
+
+  .tabs {
+    display: flex;
+    gap: 6px;
+    background: var(--surface-2);
+    padding: 4px;
+    border-radius: 12px;
+  }
+  .tab {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 6px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .tab.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow);
+  }
+
+  /* Phase & Date Chips */
+  .phase-bar {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 4px 0 8px;
+    scrollbar-width: none;
+  }
+  .phase-bar::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .chip.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .chip.highlight::after {
+    content: " ★";
+    font-size: 11px;
+  }
+
+  /* Cards Grid */
+  .cards {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  @media (min-width: 760px) {
+    .cards { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .card.star { border-color: var(--accent); }
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+  .b-reel { background: var(--reel-soft); color: var(--reel); }
+  .b-feed { background: var(--feed-soft); color: var(--feed); }
+  .b-cmt { background: var(--green-soft); color: var(--green); }
+  .b-key { background: var(--accent-soft); color: var(--accent); }
+  .time { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+  .card-body {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .thumb {
+    width: 96px;
+    height: 128px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+    cursor: pointer;
+    background: var(--surface-2);
+  }
+  .info { flex: 1; min-width: 0; }
+  .title { font-size: 15px; font-weight: 700; margin: 0 0 6px; line-height: 1.35; }
+  .kv { font-size: 13px; margin: 0 0 4px; color: var(--text); }
+  .kv b { color: var(--muted); font-weight: 600; margin-right: 4px; }
+  .react { font-size: 12px; color: var(--green); margin-top: 4px; font-weight: 500; }
+  .link-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+  }
+  a.ext {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .zoom-btn {
+    border: 0;
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  /* Gallery */
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-top: 8px;
+  }
+  @media (min-width: 640px) { .gallery { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 960px) { .gallery { grid-template-columns: repeat(4, 1fr); } }
+  .g-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+  }
+  .g-item img {
+    width: 100%;
+    aspect-ratio: 3/4;
+    object-fit: cover;
+    display: block;
+    background: var(--surface-2);
+  }
+  .g-cap { padding: 8px 10px; font-size: 12px; }
+  .g-cap strong { display: block; font-size: 12px; margin-bottom: 2px; }
+  .g-cap span { color: var(--muted); font-size: 11px; }
+
+  /* Summary Plan */
+  .plan-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 8px; }
+  @media (min-width: 760px) { .plan-grid { grid-template-columns: 1fr 1fr; } }
+  .box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .box h2 { font-size: 15px; margin: 0 0 10px; }
+  .box ul { margin: 0; padding-left: 18px; font-size: 13px; }
+  .box li { margin-bottom: 6px; }
+  .full { grid-column: 1 / -1; }
+
+  /* Modal */
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.82);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal.open { display: flex; }
+  .modal-card {
+    background: var(--surface);
+    border-radius: 16px;
+    max-width: 560px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 14px;
+  }
+  .modal-card img {
+    width: 100%;
+    border-radius: 10px;
+    display: block;
+    margin-bottom: 10px;
+  }
+  .modal-close {
+    width: 100%;
+    border: 0;
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+  .hidden { display: none !important; }
+  .note {
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--surface-2);
+    padding: 10px 12px;
+    border-radius: 10px;
+    margin-top: 8px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-inner">
+    <h1>📸 2025 코페르 공구 전수 분석 (@soulssa)</h1>
+    <p class="sub">코페르·화장품 게시물 전수 재조사(키워드 제한 없음) · 타 브랜드 제외 · 12/14 블프 보고용</p>
+    <div class="stats">
+      <div class="stat"><strong>68건</strong><span>11/13~24 블프 + 10/4</span></div>
+      <div class="stat"><strong>릴스 53 · 피드 15</strong><span>릴스 78% · 피드 22%</span></div>
+      <div class="stat"><strong>캡처 68장</strong><span>최고 댓글 2.4천 · 오픈 피드 1.1천</span></div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-tab="timeline">📅 날짜별 보기</button>
+      <button class="tab" data-tab="gallery">📸 캡처 68장</button>
+      <button class="tab" data-tab="plan">🎯 12/14 보고 요약</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- TAB 1: TIMELINE -->
+  <section id="tab-timeline">
+    <div class="phase-bar" id="dateChips"></div>
+    <div class="note" id="dayNote"></div>
+    <div class="cards" id="cardList"></div>
+  </section>
+
+  <!-- TAB 2: GALLERY -->
+  <section id="tab-gallery" class="hidden">
+    <div class="note">10/04 워밍업 + 11/13~11/24 코페르 블프 전체 68건의 캡처입니다. 이미지를 누르면 크게 볼 수 있어요.</div>
+    <div class="gallery" id="galleryGrid"></div>
+  </section>
+
+  <!-- TAB 3: PLAN -->
+  <section id="tab-plan" class="hidden">
+    <div class="plan-grid">
+      <div class="box full">
+        <h2>🗣️ 대표님 보고용 3문장 요약</h2>
+        <ul>
+          <li>작년 코페르 블프는 <strong>11/13(목) D-5 예고 → 11/17(월) 밤 9시 오픈 → 11/23 일시마감·재오픈 → 11/24 오전 최종마감</strong>으로 돌았고, 이후 <strong>12/18~22 크리스마스 앵콜(4일 한정·3+3)</strong>까지 이어졌습니다.</li>
+          <li>콘텐츠는 <strong>릴스(88%)로 하루 3~5건씩 쪼개 올리고</strong>(후기·임상·물류·이벤트), <strong>오픈·마감 같은 결정적 순간에만 단일 피드 1장</strong>에 모든 혜택을 몰아넣었습니다.</li>
+          <li>폭발적 반응을 만든 장치는 <strong>① 키워드 댓글('대박블프')→DM 링크(댓글 1.1천) ② 오픈 1시간 선착순 ③ 구매완료 댓글을 첫 오픈 피드 한 곳에 모으기(1.1천)</strong>였습니다.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h2>🧩 오픈 피드 8단 구조 (11/17 실측)</h2>
+        <ul>
+          <li><strong>헤드</strong>: 최대 80% + #쏠싸X코페르 OPEN</li>
+          <li><strong>긴급성</strong>: "무조건 1시간 안에 달려오셔야"</li>
+          <li><strong>전구매자 기본 혜택</strong>: 파우치 + 미니키트</li>
+          <li><strong>1시간 선착순</strong>: 글로우라인 3종 본품</li>
+          <li><strong>추첨 이벤트</strong>: 구매 후 댓글 10명 추첨</li>
+          <li><strong>금액별 사은품</strong>: 10/20/30/40만(+쏠싸화장대) · 중복증정 금지</li>
+          <li><strong>옵션 정리</strong>: 18라인·41옵션 4분류 나열</li>
+          <li><strong>CTA</strong>: "구매 후 바로 이 피드에 댓글"</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h2>🚀 12/14 블프 적용 체크리스트</h2>
+        <ul>
+          <li><strong>12/9(수) D-5 예고</strong>: 12/14 밤 9시 오픈 못 박기</li>
+          <li><strong>D-4 ~ D-1</strong>: 퀴즈·희망제품 댓글 + <strong>키워드 댓글('대박블프' 등)→DM</strong></li>
+          <li><strong>D-0 (12/14 밤 9시)</strong>: 오픈 피드 1장 고정 + 1시간 선착순 + 구매인증 댓글 유도</li>
+          <li><strong>기간 중</strong>: 발송 현황·조기품절 속보·리얼 후기(기미/피부 고민형)</li>
+          <li><strong>마감일</strong>: 일시마감 → 밤 9시 재오픈 → 다음날 오전 칼마감 3단 반전</li>
+          <li><strong>12/26~29 앵콜</strong>: 4일 한정 + 3+3 스페셜로 재고 회수</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="modal">
+  <div class="modal-card">
+    <img id="mImg" src="" alt="">
+    <div id="mMeta" style="font-size:13px;"></div>
+    <button class="modal-close" id="mClose">닫기</button>
+  </div>
+</div>
+
+<script>
+const POSTS = [
+  { date:"10/04", g:"10/04", time:"12:01", fmt:"릴스", star:false, cmt:"0 (리포스트 8)",
+    title:"코페르 도쿄 팝업(Mega Cosme Land 2025) 현장",
+    hook:"예매 순식간 매진 · 일본에서도 1등 · 가챠 이벤트",
+    struct:"대표가 도쿄 팝업 현장에 직접 간 브이로그로 브랜드 파워를 먼저 각인",
+    react:"본격 블프 전 10월에 브랜드 위상 선점",
+    url:"https://www.instagram.com/p/DPXxme6DOWq/",
+    img:"captures/kopher_2025_1004_tokyo-2026-12-03-143913.jpg" },
+  { date:"11/13", g:"11/13", time:"14:47", fmt:"릴스", star:true, cmt:"55",
+    title:"D-5 예고 — \"코페르 부시장님 부산 출도\"",
+    hook:"11/17(월) 밤 9시 출격을 4일 전에 못 박음",
+    struct:"이벤트 옵션을 전면 재설계했다는 예고 + 피드마다 손가락 운동(댓글) 유도",
+    react:"기대·D-day 확인 댓글",
+    url:"https://www.instagram.com/p/DQ_EbXuEkHx/",
+    img:"captures/kopher_2025_1113_1-2026-12-03-143332.jpg" },
+  { date:"11/14", g:"11/14", time:"09:45", fmt:"릴스", star:false, cmt:"166",
+    title:"오픈일 퀴즈 (1안 11/17 vs 2안 11/20) + 10명 썬드랩핑",
+    hook:"\"<< 오픈 날이 언제라고요? >>\" 퀴즈로 댓글 유도",
+    struct:"정답자 10명 썬드랩핑 증정 + 릴스 퍼가서 홍보 요청",
+    react:"댓글 대부분 \"1번 11월17일\" 정답 참여",
+    url:"https://www.instagram.com/p/DRBGlbzE7zF/",
+    img:"captures/kopher_2025_1114_1-2026-12-03-143350.jpg" },
+  { date:"11/14", g:"11/14", time:"12:45", fmt:"릴스", star:true, cmt:"9 (좋아요 104)",
+    title:"\"아니 …대체 뭘드려야할까????\" → 트래블키트 파우치 4천개 전량 결제",
+    hook:"선물 고민 끝에 파우치 4,000개를 사비로 전부 결제",
+    struct:"전 구매자에게 파우치 증정 — '내가 다 샀다'는 과시형 리얼리티",
+    react:"파우치 기대 댓글",
+    url:"https://www.instagram.com/p/DRBbNfWkg7u/",
+    img:"captures/kopher_2025_1114_4_DRBbNfWkg7u.jpg" },
+  { date:"11/14", g:"11/14", time:"17:09", fmt:"릴스", star:false, cmt:"139",
+    title:"홍보특파원·댓글천사 모집 (샤넬 립밤 4명)",
+    hook:"\"쏠팸님들 도와주세요\" — 도움 댓글에 샤넬 립밤 4명+코페르 10명",
+    struct:"블프 동안 모든 피드에 좋아요+댓글을 달게 만드는 장치",
+    react:"\"코페르는 사랑\", 샤넬립밤 기대",
+    url:"https://www.instagram.com/p/DRB5cEsEo_G/",
+    img:"captures/kopher_2025_1114_2-2026-12-03-143412.jpg" },
+  { date:"11/14", g:"11/14", time:"19:56", fmt:"릴스", star:false, cmt:"33",
+    title:"신제품 썬드랩핑 단독 리뷰 (24시간 자외선차단)",
+    hook:"임상 수치 + 빙하수 톤업 레이어링",
+    struct:"블프 옵션 3+2 → 3+3 강화, 500개 한정",
+    react:"오픈런·쟁이기·톤업 병행 기대",
+    url:"https://www.instagram.com/p/DRCMhu4Ephu/",
+    img:"captures/kopher_2025_1114_3-2026-12-03-143431.jpg" },
+  { date:"11/14", g:"11/14", time:"23:20", fmt:"릴스", star:true, cmt:"2 (좋아요 37)",
+    title:"\"오늘 많이 준다 많이줘…🍊🍊🍊\" — 에르메스 골드 목걸이 이벤트",
+    hook:"추첨 선물로 에르메스 골드 목걸이(380만원 상당) 공개",
+    struct:"파우치에 이어 '무엇을 더 줄 수 있나'를 계속 올리는 선물 서사",
+    react:"선물 규모에 놀라는 반응",
+    url:"https://www.instagram.com/p/DRCj64qErX0/",
+    img:"captures/kopher_2025_1114_5_DRCj64qErX0.jpg" },
+  { date:"11/15", g:"11/15", time:"08:00", fmt:"릴스", star:false, cmt:"232",
+    title:"아침 8시 \"제일 참여율 낮은 시간\" 이벤트",
+    hook:"\"이건 꼭 써보고 싶다\" 제품 댓글 → 코페르 5명 추첨",
+    struct:"1시간 선착순 100%(1인 40만원 상당)·최대 80%·제품 18종+옵션 41가지 예고",
+    react:"희망 제품 댓글 폭발(빙하수선크림·더마앰플·리프팅크림)",
+    url:"https://www.instagram.com/p/DRDfajcEkbW/",
+    img:"captures/kopher_2025_1115_1-2026-12-03-143453.jpg" },
+  { date:"11/15", g:"11/15", time:"11:25", fmt:"릴스", star:false, cmt:"62",
+    title:"\"4천개 코페르 파우치 전수량 구매\"",
+    hook:"전 구매자 파우치 증정 + 구매댓글 필수",
+    struct:"전날 밝힌 파우치 결제를 실제 인증샷으로 증명",
+    react:"\"파우치 다 주는 공구는 처음\"",
+    url:"https://www.instagram.com/p/DRD25cBEjW_/",
+    img:"captures/kopher_2025_1115_2-2026-12-03-143519.jpg" },
+  { date:"11/15", g:"11/15", time:"14:43", fmt:"릴스", star:false, cmt:"2.4천",
+    title:"기미 레이저 관리 리얼 후기 → 코페르 연결",
+    hook:"출산 기미 고민 → 레이저 관리 후기",
+    struct:"\"기미레이져\" 댓글 시 정보 DM — 제품 공구가 아닌 신뢰 콘텐츠",
+    react:"정보 요청 댓글 폭발(블프 기간 최대)",
+    url:"https://www.instagram.com/p/DRENgkDkg9i/",
+    img:"captures/kopher_2025_1115_3-2026-12-03-143537.jpg" },
+  { date:"11/15", g:"11/15", time:"19:20", fmt:"릴스", star:false, cmt:"48",
+    title:"빅멜라크림 72,000→45,000→블프 36,000원",
+    hook:"누적판매 1등 모공라인 가격 인하 + 증정 3+1→3+2",
+    struct:"투표로 뽑힌 3종(멜라·썬드랩핑·SOS앰플) 3+3",
+    react:"\"3+3\", \"텅장 준비\"",
+    url:"https://www.instagram.com/p/DREtOkhku9J/",
+    img:"captures/kopher_2025_1115_4-2026-12-03-143600.jpg" },
+  { date:"11/15", g:"11/15", time:"22:56", fmt:"릴스", star:false, cmt:"268",
+    title:"New 미백글로우 3종 극찬 + 임상수치",
+    hook:"글로우 앰플·크림·패드 + 임상수치(생성 123%·색소침착 101%·멜라닌 137%)",
+    struct:"지인 홍보 요청 + 1시간 선착순 3종 본품 증정",
+    react:"\"대박\", 구매·사용법 문의",
+    url:"https://www.instagram.com/p/DRFF_RTEtTt/",
+    img:"captures/kopher_2025_1115_5-2026-12-03-143618.jpg" },
+  { date:"11/16", g:"11/16", time:"01:22", fmt:"릴스", star:false, cmt:"1.1천",
+    title:"새벽 이벤트 — \"댓글에 '대박블프' 남기면 옵션 링크 DM\"",
+    hook:"최대 80%, 8년째 쓰는 기초라인 추천",
+    struct:"키워드 댓글 → DM 링크 발송으로 리스트 확보",
+    react:"댓글창 전체가 \"대박블프\"",
+    url:"https://www.instagram.com/p/DRFWqejkvGE/",
+    img:"captures/kopher_2025_1116_1-2026-12-03-143638.jpg" },
+  { date:"11/16", g:"11/16", time:"12:26", fmt:"릴스", star:false, cmt:"39",
+    title:"\"쏠싸 화장대\" 굿즈 400개 사비 제작",
+    hook:"금액대별 사은품 적립(10만 팩투폼/20만+클렌징오일/30만+썬드랩핑/40만+미니화장대)",
+    struct:"7일 합산 가능 명시 — 객단가 상승 장치",
+    react:"화장대 기대, \"합산가능\" 반응",
+    url:"https://www.instagram.com/p/DRGilgVkhEg/",
+    img:"captures/kopher_2025_1116_2-2026-12-03-143657.jpg" },
+  { date:"11/16", g:"11/16", time:"13:20", fmt:"릴스", star:true, cmt:"좋아요 74",
+    title:"\"빙하수 톤업썬크림은 우리의 자랑입니다 ???\"",
+    hook:"칭찬댓글 이벤트 — 쏠싸포에버화장대 2명 증정",
+    struct:"제품력(톤업·쿨링·진정·혼합자차) 설명 + 3+1→3+2 옵션 안내",
+    react:"썬크림 사용 후기 댓글 다수",
+    url:"https://www.instagram.com/p/DRGo1l6koak/",
+    img:"captures/kopher_2025_1116_4_DRGo1l6koak.jpg" },
+  { date:"11/16", g:"11/16", time:"20:34", fmt:"릴스", star:false, cmt:"30",
+    title:"D-1 — 1시간 선착순 300명 3종 본품",
+    hook:"제품 18라인 전부 나열 + 스토리 알람 유도",
+    struct:"\"쏠싸블프 미리보기\" 비주얼로 기대감 최대화",
+    react:"알람·광클 기대, 오픈시간 문의",
+    url:"https://www.instagram.com/p/DRHaeIIkjjs/",
+    img:"captures/kopher_2025_1116_3-2026-12-03-143715.jpg" },
+  { date:"11/17", g:"11/17", time:"00:40", fmt:"릴스", star:false, cmt:"29",
+    title:"\"선물이 끝이 없어요\" — 개이득 옵션 예고",
+    hook:"쏠싸 옵션 구성 미리보기",
+    struct:"오픈 전날 자정 넘겨 옵션을 계속 흘리며 대기 유지",
+    react:"–",
+    url:"https://www.instagram.com/reel/DRH2r8QEgrK/",
+    img:"captures/kopher_2025_1117_0_DRH2r8QEgrK.jpg" },
+  { date:"11/17", g:"11/17", time:"06:20", fmt:"릴스", star:true, cmt:"5 (좋아요 30)",
+    title:"\"🥇더마앰플 꿀팁 : 거품용기까지 증정 해드려요!!!!\"",
+    hook:"세트당 거품용기 1개 증정 + 버블앰플 사용법",
+    struct:"사용 팁(꿀팁)을 앞세워 단품 추가 구매를 유도",
+    react:"\"거품용기 없으면 안돼요\" 사용 후기",
+    url:"https://www.instagram.com/p/DRIdkcVk7s0/",
+    img:"captures/kopher_2025_1117_1_DRIdkcVk7s0.jpg" },
+  { date:"11/17", g:"11/17", time:"08:05", fmt:"릴스", star:true, cmt:"1 (좋아요 65)",
+    title:"\"여러분 !!! 드디어 오늘입니다 !!!!!\"",
+    hook:"D-Day — 밤 9시, 1시간 선착순 300명(글로우패드+앰플+크림)",
+    struct:"수령인 주소·성함·연락처당 1회 증정 명시(어뷰징 차단)",
+    react:"\"300명 ㅠㅠ\", \"알람 맞춰뒀어요\"",
+    url:"https://www.instagram.com/p/DRIpiH7kwdh/",
+    img:"captures/kopher_2025_1117_2_DRIpiH7kwdh.jpg" },
+  { date:"11/17", g:"11/17", time:"14:41", fmt:"릴스", star:true, cmt:"좋아요 32",
+    title:"\"급 언니 호출로 ㅋㅋ Sos앰플 달라는 호출\"",
+    hook:"언니에게 블프 3+3 강매하는 가족 리얼리티",
+    struct:"SOS앰플 논코메도제닉·트러블 적합 + 단품 추가 유도",
+    react:"\"SOS는 만병통치약\" 사용 후기",
+    url:"https://www.instagram.com/p/DRJW7THEkcK/",
+    img:"captures/kopher_2025_1117_3_DRJW7THEkcK.jpg" },
+  { date:"11/17", g:"11/17", time:"16:10", fmt:"릴스", star:true, cmt:"3 (좋아요 64)",
+    title:"\"우리 엄마가 제일 좋아하시는 오리지날 시쿠탱\"",
+    hook:"전 구매자 코페르 파우치 + 시쿠탱 랜덤 키트 증정",
+    struct:"9시 오픈하면 뜸들이지 말고 바로 출격하라는 긴급성",
+    react:"\"구매완료\", \"시쿠탱까지 주신다니\"",
+    url:"https://www.instagram.com/p/DRJhCv6Ekc2/",
+    img:"captures/kopher_2025_1117_4_DRJhCv6Ekc2.jpg" },
+  { date:"11/17", g:"11/17", time:"17:51", fmt:"피드", star:true, cmt:"4 (좋아요 76)",
+    title:"\"🖤✨코패쏠팸님들 !!! 코페르 블랙프라이데이 EVENT!\" (이벤트 총정리)",
+    hook:"오픈 21시 · 라방 10:30 · 구매인증 추첨(하이니컬 2종·에르메스 골드목걸이)",
+    struct:"금액대별 사은품 10/20/30/40만 + 1시간 선착순 글로우 3종 + 전구매 파우치·시쿠탱 미니키트까지 8단 정리",
+    react:"\"구매완료 1분컷\" 인증 댓글",
+    url:"https://www.instagram.com/p/DRJsmZEEnsL/",
+    img:"captures/kopher_2025_1117_5_DRJsmZEEnsL.jpg" },
+  { date:"11/17", g:"11/17", time:"19:39", fmt:"릴스", star:true, cmt:"3 (좋아요 37)",
+    title:"\"오픈 1시간전,,, 글로우패드 너무 좋아서 그냥 영상 찍어봤어요\"",
+    hook:"필앤필 임상 7개 수치(흡수 1.68배·각질 98.9% 개선 등)",
+    struct:"300세트 → 1시간 선착순으로 변경, 수량 넉넉히 풀었다는 공지",
+    react:"\"2분 남았어요 손에 땀\", 오픈런 인증",
+    url:"https://www.instagram.com/p/DRJ5As1Ehps/",
+    img:"captures/kopher_2025_1117_6_DRJ5As1Ehps.jpg" },
+  { date:"11/17", g:"11/17", time:"20:52", fmt:"피드", star:true, cmt:"1.1천",
+    title:"★오픈 피드 — \"블랙프라이데이 최대 80% #쏠싸X코페르 OPEN\"",
+    hook:"18라인·41옵션·금액대별 사은품을 해시태그로 압축",
+    struct:"\"구매 후 바로 이 피드에 댓글\" CTA → 댓글창이 구매 인증판으로",
+    react:"\"구매완료\", \"12시 10초 전에 샀어요\"",
+    url:"https://www.instagram.com/p/DRKBYVCEigv/",
+    img:"captures/kopher_2025_1117_open-2026-12-03-143731.jpg" },
+  { date:"11/17", g:"11/17", time:"21:09", fmt:"피드", star:true, cmt:"106 (좋아요 206)",
+    title:"\"현재 선착순 수량 모두 품절입니다 !!!\"",
+    hook:"10분 만에 주문 폭주, 1시간 예상 선착순 3종이 28초 간격으로 순삭",
+    struct:"셀러센터 주문 화면(신규주문 1,804건)을 그대로 캡처해 실적 증명",
+    react:"\"3종 놓쳐 아쉽다\", \"9시 땡 들어갔는데 품절\"",
+    url:"https://www.instagram.com/p/DRKDU5UkqS-/",
+    img:"captures/kopher_2025_1117_7_DRKDU5UkqS.jpg" },
+  { date:"11/17", g:"11/17", time:"21:39", fmt:"피드", star:false, cmt:"0",
+    title:"오픈 직후 이미지 공지 피드",
+    hook:"오픈 30분 뒤 후속 공지(이미지 카드)",
+    struct:"품절·추가 안내를 이미지 카드로 빠르게 재공지",
+    react:"–",
+    url:"https://www.instagram.com/p/DRKGt6NklPK/",
+    img:"captures/kopher_2025_1117_8_DRKGt6NklPK.jpg" },
+  { date:"11/17", g:"11/17", time:"21:55", fmt:"피드", star:false, cmt:"24",
+    title:"오픈 직후 이미지 공지 피드 2",
+    hook:"오픈 1시간 시점 마무리 공지(이미지 카드)",
+    struct:"오픈 당일 밤에만 피드 3장을 연속 투입",
+    react:"–",
+    url:"https://www.instagram.com/p/DRKIj6LkhZy/",
+    img:"captures/kopher_2025_1117_9_DRKIj6LkhZy.jpg" },
+  { date:"11/18", g:"11/18", time:"00:42", fmt:"릴스", star:false, cmt:"14",
+    title:"\"2시간 뱅뱅 도네요\" — 오픈 첫날 마감 인사",
+    hook:"주문 폭주에 대한 감사 인사",
+    struct:"오픈 직후 과열을 '함께한 시간'으로 정리",
+    react:"–",
+    url:"https://www.instagram.com/reel/DRKbmpaklDg/",
+    img:"captures/kopher_2025_1118_0_DRKbmpaklDg.jpg" },
+  { date:"11/18", g:"11/18", time:"07:00", fmt:"릴스", star:false, cmt:"100",
+    title:"부사장님이 구해온 시딩박스 1개 추첨",
+    hook:"판매용 아닌 해외수출 라인 한정품",
+    struct:"아침 굿모닝 콘텐츠로 재방문 유도",
+    react:"–",
+    url:"https://www.instagram.com/reel/DRLG409EoEx/",
+    img:"captures/kopher_2025_1118_1_DRLG409EoEx.jpg" },
+  { date:"11/18", g:"11/18", time:"09:58", fmt:"릴스", star:false, cmt:"27",
+    title:"긴급 공지 — 11시부터 1시간 필앤필 1000박스",
+    hook:"\"단디 준비하세요\" 11~12시 한 시간 한정",
+    struct:"2차 오픈을 1시간 전 긴급 공지로 예고",
+    react:"–",
+    url:"https://www.instagram.com/reel/DRLbRyvkmaB/",
+    img:"captures/kopher_2025_1118_2_DRLbRyvkmaB.jpg" },
+  { date:"11/18", g:"11/18", time:"10:17", fmt:"릴스", star:false, cmt:"29",
+    title:"오일드롭 100개 추가 + 미입금 안내",
+    hook:"\"미입금 말도 안 되잖아요\"",
+    struct:"품절 임박 품목의 추가 수량을 실시간으로 알림",
+    react:"–",
+    url:"https://www.instagram.com/reel/DRLdgpIkvLc/",
+    img:"captures/kopher_2025_1118_3_DRLdgpIkvLc.jpg" },
+  { date:"11/18", g:"11/18", time:"10:53", fmt:"릴스", star:false, cmt:"34",
+    title:"★2차 오픈 — 1시간 선착순 글로우 스킨패드",
+    hook:"\"구매완료 댓글은 요기 X, 상단 오픈 피드에\"",
+    struct:"댓글을 첫 오픈 피드로 집중시켜 구매 인증 카운터 유지",
+    react:"구매완료 인증, C/S·재고 문의",
+    url:"https://www.instagram.com/p/DRLhommktnl/",
+    img:"captures/kopher_2025_1118_2nd-2026-12-03-143744.jpg" },
+  { date:"11/18", g:"11/18", time:"15:19", fmt:"릴스", star:false, cmt:"19",
+    title:"\"미스트 조기품절 예상합니다\" + 부모님 선물 프레임",
+    hook:"엄마·장모님 선물로 코페르 화장품 추천",
+    struct:"품절 임박 + 효도 선물 앵글",
+    react:"–",
+    url:"https://www.instagram.com/reel/DRMABYpEuO1/",
+    img:"captures/kopher_2025_1118_4_DRMABYpEuO1.jpg" },
+  { date:"11/18", g:"11/18", time:"17:35", fmt:"릴스", star:false, cmt:"24",
+    title:"제일 인기 구성 \"주름 속광 옵션\" 루틴 영상",
+    hook:"11~12월 수분·속광 집중 관리 루틴",
+    struct:"가장 많이 팔린 옵션을 루틴 영상으로 재노출",
+    react:"–",
+    url:"https://www.instagram.com/reel/DRMPnFaEnMZ/",
+    img:"captures/kopher_2025_1118_5_DRMPnFaEnMZ.jpg" },
+  { date:"11/18", g:"11/18", time:"18:54", fmt:"릴스", star:false, cmt:"24",
+    title:"팥팩 — 코페르 브라운 빈 보타닉 마스크",
+    hook:"팥 추출물 베이스 성분 설명",
+    struct:"제품 성분을 '팥붕어빵' 개그로 풀어 친근하게 전달",
+    react:"–",
+    url:"https://www.instagram.com/reel/DRMYoALEuCg/",
+    img:"captures/kopher_2025_1118_6_DRMYoALEuCg.jpg" },
+  { date:"11/18", g:"11/18", time:"19:20", fmt:"릴스", star:false, cmt:"14",
+    title:"아침 팥팩 루틴 + 코페르 풀셋",
+    hook:"부은 아침 팩 → 유산소 루틴",
+    struct:"사용 시나리오(아침)로 구매 이유를 구체화",
+    react:"–",
+    url:"https://www.instagram.com/reel/DRMbpdMEv0j/",
+    img:"captures/kopher_2025_1118_7_DRMbpdMEv0j.jpg" },
+  { date:"11/18", g:"11/18", time:"21:18", fmt:"피드", star:false, cmt:"14",
+    title:"이미지 공지 피드 (2차 오픈 마감 안내)",
+    hook:"이미지 카드형 공지",
+    struct:"2차 오픈 종료를 피드 카드로 정리",
+    react:"–",
+    url:"https://www.instagram.com/p/DRMpEs3Enl7/",
+    img:"captures/kopher_2025_1118_9_DRMpEs3Enl7.jpg" },
+  { date:"11/19", g:"11/19", time:"00:03", fmt:"릴스", star:false, cmt:"20",
+    title:"수분크림 크림팩 꿀팁 레시피 (큐리페어)",
+    hook:"저장 유도 — \"저장하시고 꼭 해보세요\"",
+    struct:"제품 사용법 콘텐츠로 저장·재방문 유도",
+    react:"–",
+    url:"https://www.instagram.com/reel/DRM7-fuEp3N/",
+    img:"captures/kopher_2025_1119_1_DRM7-fuEp3N.jpg" },
+  { date:"11/19", g:"11/19", time:"07:00", fmt:"피드", star:false, cmt:"25",
+    title:"이미지 공지 피드 (미스트 재입고)",
+    hook:"이미지 카드형 재고 공지",
+    struct:"재고 상황을 매일 피드로 갱신",
+    react:"–",
+    url:"https://www.instagram.com/p/DRNrsDikv4D/",
+    img:"captures/kopher_2025_1119_2_DRNrsDikv4D.jpg" },
+  { date:"11/19", g:"11/19", time:"09:35", fmt:"릴스", star:false, cmt:"62",
+    title:"미스트 소량 재입고 + 완벽 입문세트",
+    hook:"\"미스트·시그니처 앰플 단품 추가는 잊지 마세요\"",
+    struct:"입문세트로 진입 장벽을 낮추고 단품 추가로 객단가 보완",
+    react:"–",
+    url:"https://www.instagram.com/reel/DRN9c01Eils/",
+    img:"captures/kopher_2025_1119_3_DRN9c01Eils.jpg" },
+  { date:"11/19", g:"11/19", time:"15:22", fmt:"피드", star:false, cmt:"26",
+    title:"이미지 공지 피드 (필링 안내)",
+    hook:"이미지 카드형 제품 공지",
+    struct:"릴스에서 다룬 제품을 피드 카드로 재노출",
+    react:"–",
+    url:"https://www.instagram.com/p/DROlHhuEirf/",
+    img:"captures/kopher_2025_1119_4_DROlHhuEirf.jpg" },
+  { date:"11/19", g:"11/19", time:"18:58", fmt:"릴스", star:false, cmt:"20",
+    title:"부담 없는 각질 필링 (건조·자극 없이)",
+    hook:"기존 필링제의 건조·발적 문제 지적",
+    struct:"문제 제기 → 대안 제시 구조의 제품 릴스",
+    react:"–",
+    url:"https://www.instagram.com/reel/DRO93CwknDW/",
+    img:"captures/kopher_2025_1119_5_DRO93CwknDW.jpg" },
+  { date:"11/20", g:"11/20", time:"07:10", fmt:"피드", star:false, cmt:"22",
+    title:"\"조기품절 예상\" — 단품·썬드랩핑 미리 주문",
+    hook:"굿모닝 카드형 공지",
+    struct:"아침마다 품절 임박 품목을 콕 집어 안내",
+    react:"–",
+    url:"https://www.instagram.com/p/DRQRnbzkoko/",
+    img:"captures/kopher_2025_1120_1_DRQRnbzkoko.jpg" },
+  { date:"11/20", g:"11/20", time:"09:51", fmt:"피드", star:false, cmt:"19",
+    title:"이미지 공지 피드 (재고 현황)",
+    hook:"이미지 카드형 공지",
+    struct:"재고·발송 현황을 하루 2~3회 피드로 공유",
+    react:"–",
+    url:"https://www.instagram.com/p/DRQkEPaEtqb/",
+    img:"captures/kopher_2025_1120_2_DRQkEPaEtqb.jpg" },
+  { date:"11/20", g:"11/20", time:"13:28", fmt:"피드", star:false, cmt:"10",
+    title:"이미지 공지 피드 2",
+    hook:"이미지 카드형 공지",
+    struct:"같은 날 피드 3장으로 정보 밀도 유지",
+    react:"–",
+    url:"https://www.instagram.com/p/DRQ84ClklyS/",
+    img:"captures/kopher_2025_1120_3_DRQ84ClklyS.jpg" },
+  { date:"11/20", g:"11/20", time:"16:17", fmt:"피드", star:false, cmt:"15",
+    title:"이미지 공지 피드 3",
+    hook:"이미지 카드형 공지",
+    struct:"저녁 시간대 도달 보완",
+    react:"–",
+    url:"https://www.instagram.com/p/DRRQMxhkqFw/",
+    img:"captures/kopher_2025_1120_4_DRRQMxhkqFw.jpg" },
+  { date:"11/20", g:"11/20", time:"20:14", fmt:"릴스", star:false, cmt:"14",
+    title:"\"시즌마다 불티나게 인기\" — 겨울 시즌템",
+    hook:"겨울철 재구매 사이클 강조",
+    struct:"계절성으로 재구매 명분 제공",
+    react:"–",
+    url:"https://www.instagram.com/reel/DRRrawzEo07/",
+    img:"captures/kopher_2025_1120_5_DRRrawzEo07.jpg" },
+  { date:"11/20", g:"11/20", time:"21:52", fmt:"피드", star:false, cmt:"28",
+    title:"\"이제 블프는 3일 남았습니다\" + 1등 추가주문 SOS앰플",
+    hook:"SOS앰플 시연 영상 + 주름 광채",
+    struct:"마감 카운트다운 시작 + 1등 상품 재조명",
+    react:"–",
+    url:"https://www.instagram.com/p/DRR2kzAEkZW/",
+    img:"captures/kopher_2025_1120_6_DRR2kzAEkZW.jpg" },
+  { date:"11/21", g:"11/21", time:"01:11", fmt:"릴스", star:false, cmt:"4",
+    title:"캡션 없는 새벽 릴스 (현장 영상)",
+    hook:"캡션 없이 영상만 — 새벽 구매·발송 현장",
+    struct:"설명 없이 분위기로만 밀어붙이는 릴스",
+    react:"–",
+    url:"https://www.instagram.com/reel/DRSNTq7ktKJ/",
+    img:"captures/kopher_2025_1121_1_DRSNTq7ktKJ.jpg" },
+  { date:"11/21", g:"11/21", time:"11:22", fmt:"릴스", star:false, cmt:"18",
+    title:"물류팀 발송 현황 — \"전량출고 불가, 매일 90%\"",
+    hook:"아침 물량 발송 시작 인증",
+    struct:"물류 브이로그로 '진짜 팔리고 있다'는 신뢰 제공",
+    react:"–",
+    url:"https://www.instagram.com/reel/DRTTO3YElAF/",
+    img:"captures/kopher_2025_1121_2_DRTTO3YElAF.jpg" },
+  { date:"11/21", g:"11/21", time:"15:07", fmt:"릴스", star:false, cmt:"10",
+    title:"레드티놀 클렌징 오일 (지성·민감 피부도)",
+    hook:"식물성 오일·빠른 유화·모공 미차단",
+    struct:"사은품(20만 구간)으로도 쓰이는 제품을 단독 리뷰",
+    react:"–",
+    url:"https://www.instagram.com/reel/DRTtFZIkvVL/",
+    img:"captures/kopher_2025_1121_3_DRTtFZIkvVL.jpg" },
+  { date:"11/21", g:"11/21", time:"18:42", fmt:"릴스", star:false, cmt:"250",
+    title:"\"블금밤\" 입문세트 14만원 풀세트 선물",
+    hook:"아무 댓글이나 이모티콘 댓글만 남기면 응모",
+    struct:"주말 마감 예고 + 빙하수톤업썬크림·미스트 품절 임박",
+    react:"–",
+    url:"https://www.instagram.com/reel/DRUFmqmEt8O/",
+    img:"captures/kopher_2025_1121_4_DRUFmqmEt8O.jpg" },
+  { date:"11/21", g:"11/21", time:"21:44", fmt:"릴스", star:false, cmt:"209",
+    title:"이모님 4년 변화사 — 장기 사용 증명",
+    hook:"2021년부터 4년째 함께한 뷰티 동지",
+    struct:"장기 사용 리얼 후기로 제품 신뢰 강화",
+    react:"–",
+    url:"https://www.instagram.com/reel/DRUacOqkp_K/",
+    img:"captures/kopher_2025_1121_5_DRUacOqkp_K.jpg" },
+  { date:"11/22", g:"11/22", time:"08:00", fmt:"릴스", star:false, cmt:"13",
+    title:"\"낼 칼마감입니다\" — 마지막 집중",
+    hook:"레이저 시술 병행 후기 + 얼굴라인",
+    struct:"마감 하루 전, 시술과 병행하는 관리법으로 접근",
+    react:"–",
+    url:"https://www.instagram.com/reel/DRVg8kKE8R_/",
+    img:"captures/kopher_2025_1122_1_DRVg8kKE8R_.jpg" },
+  { date:"11/22", g:"11/22", time:"10:43", fmt:"피드", star:false, cmt:"16",
+    title:"이미지 공지 피드 (마감 전 재고 안내)",
+    hook:"이미지 카드형 공지",
+    struct:"마감 전 마지막 재고·사은품 안내",
+    react:"–",
+    url:"https://www.instagram.com/p/DRVzkBLEkXk/",
+    img:"captures/kopher_2025_1122_2_DRVzkBLEkXk.jpg" },
+  { date:"11/22", g:"11/22", time:"13:59", fmt:"릴스", star:false, cmt:"150",
+    title:"\"내일 칼마감 이벤트 — 하트만 찍어주세요\" (불토 치킨)",
+    hook:"하트만 눌러도 치킨 추첨",
+    struct:"가장 낮은 참여 장벽으로 반응 재점화",
+    react:"–",
+    url:"https://www.instagram.com/reel/DRWKFYFkm9c/",
+    img:"captures/kopher_2025_1122_3_DRWKFYFkm9c.jpg" },
+  { date:"11/22", g:"11/22", time:"19:09", fmt:"릴스", star:false, cmt:"10",
+    title:"15년 지기 베프들의 코페르 후기",
+    hook:"지인 증언형 후기",
+    struct:"제3자(베프) 입으로 효과를 말하게 함",
+    react:"–",
+    url:"https://www.instagram.com/reel/DRWtfVEktwf/",
+    img:"captures/kopher_2025_1122_4_DRWtfVEktwf.jpg" },
+  { date:"11/22", g:"11/22", time:"20:59", fmt:"릴스", star:false, cmt:"28",
+    title:"크리스마스 에디션 주얼리 공개 (블프 막판 반전)",
+    hook:"플래티넘 다이아 브레이슬릿 공개",
+    struct:"마감 직전 새 상품을 던져 재점화",
+    react:"–",
+    url:"https://www.instagram.com/reel/DRW6HHxkjgE/",
+    img:"captures/kopher_2025_1122_5_DRW6HHxkjgE.jpg" },
+  { date:"11/22", g:"11/22", time:"23:34", fmt:"릴스", star:false, cmt:"10",
+    title:"\"내일 일요일 자정까지 칼마감\"",
+    hook:"구매 감사 + 마감 시각 확정",
+    struct:"마감 시각을 다시 못 박아 막판 결제 유도",
+    react:"–",
+    url:"https://www.instagram.com/reel/DRXL3LFkn7l/",
+    img:"captures/kopher_2025_1122_6_DRXL3LFkn7l.jpg" },
+  { date:"11/23", g:"11/23", time:"01:44", fmt:"릴스", star:false, cmt:"6",
+    title:"새벽 1시 구매 인증 — \"이렇게 많이 부을 줄 모르고\"",
+    hook:"새벽에 급하게 결제한 인증",
+    struct:"실시간 구매 인증으로 동조 압력",
+    react:"–",
+    url:"https://www.instagram.com/reel/DRXawHzkj2h/",
+    img:"captures/kopher_2025_1123_1_DRXawHzkj2h.jpg" },
+  { date:"11/23", g:"11/23", time:"02:44", fmt:"릴스", star:false, cmt:"161",
+    title:"나이트웰니스 입고 + 새벽 3시 인사",
+    hook:"야간 관리 루틴",
+    struct:"새벽 시간대 팬과의 관계 유지",
+    react:"–",
+    url:"https://www.instagram.com/reel/DRXhk2bkiDo/",
+    img:"captures/kopher_2025_1123_2_DRXhk2bkiDo.jpg" },
+  { date:"11/23", g:"11/23", time:"13:10", fmt:"릴스", star:true, cmt:"31",
+    title:"★일시 마감 + 밤 9시 재오픈 반전",
+    hook:"\"지금 전체 일시 마감했습니다\" → 밤 9시 재오픈",
+    struct:"남은 글로우 패드를 기존 구매자 랜덤 증정으로 전환",
+    react:"\"끝나지 않은 반전\", \"카드값 리셋됐으니 9시\"",
+    url:"https://www.instagram.com/p/DRYpQ4IEiAl/",
+    img:"captures/kopher_2025_1123_close-2026-12-03-143758.jpg" },
+  { date:"11/23", g:"11/23", time:"15:50", fmt:"피드", star:false, cmt:"10",
+    title:"이미지 공지 피드 (재오픈 예고)",
+    hook:"이미지 카드형 공지",
+    struct:"일시 마감과 재오픈 사이 공백을 피드로 메움",
+    react:"–",
+    url:"https://www.instagram.com/p/DRY7h5ekl5g/",
+    img:"captures/kopher_2025_1123_3_DRY7h5ekl5g.jpg" },
+  { date:"11/23", g:"11/23", time:"19:55", fmt:"릴스", star:false, cmt:"17",
+    title:"\"잠시 후 9시부터\" 재오픈 — 글로우 2스텝 스킨패드",
+    hook:"역대급 블프 마지막 칼마감 주문 시작",
+    struct:"재오픈 시각을 한 번 더 알림",
+    react:"–",
+    url:"https://www.instagram.com/p/DRZXk-9EnYU/",
+    img:"captures/kopher_2025_1123_reopen-2026-12-03-143829.jpg" },
+  { date:"11/23", g:"11/23", time:"20:55", fmt:"릴스", star:false, cmt:"14",
+    title:"마지막 칼마감 — 선착순 스킨패드",
+    hook:"\"자 마지막 블랙프라이데이 칼마감합니다\"",
+    struct:"재오픈 25분 만에 칼마감 선언",
+    react:"–",
+    url:"https://www.instagram.com/reel/DRZebS8kru4/",
+    img:"captures/kopher_2025_1123_4_DRZebS8kru4.jpg" },
+  { date:"11/23", g:"11/23", time:"22:44", fmt:"릴스", star:false, cmt:"6",
+    title:"\"이제 한 시간 남았어요\" — 마감 카운트다운",
+    hook:"23:50 마감 임박 알림",
+    struct:"마지막 1시간을 실시간으로 독촉",
+    react:"–",
+    url:"https://www.instagram.com/reel/DRZq4J0kmT7/",
+    img:"captures/kopher_2025_1123_5_DRZq4J0kmT7.jpg" },
+  { date:"11/23", g:"11/23", time:"23:50", fmt:"릴스", star:false, cmt:"9",
+    title:"자정 직전 캡션 없는 릴스 (마감 현장)",
+    hook:"캡션 없이 영상만",
+    struct:"마감 직전 분위기 영상으로 마무리",
+    react:"–",
+    url:"https://www.instagram.com/reel/DRZyfVaEs7x/",
+    img:"captures/kopher_2025_1123_6_DRZyfVaEs7x.jpg" },
+  { date:"11/24", g:"11/24", time:"07:00", fmt:"릴스", star:false, cmt:"18",
+    title:"최종 마무리 — \"잠시 후 10시 코페르 블프 마무리\"",
+    hook:"감사 인사 + 최종 마감 시각",
+    struct:"다음날 오전 마지막 오픈으로 잔여 주문 회수",
+    react:"–",
+    url:"https://www.instagram.com/reel/DRajs2XEsF3/",
+    img:"captures/kopher_2025_1124_1_DRajs2XEsF3.jpg" }
+];
+
+const DATES = [
+  { id:"ALL", label:"전체 보기", note:"10/04 도쿄 팝업 + 11/13~11/24 코페르 블프 최종 마감분까지(라방 항목 제외) 전수 정리했습니다. 모든 게시물에 캡처가 포함되어 있습니다." },
+  { id:"10/04", label:"10/4 워밍업", note:"10월은 도쿄 팝업 릴스 1건만 코페르 직접 콘텐츠입니다." },
+  { id:"11/13", label:"11/13 D-5", note:"D-5 예고 릴스 1건(코페르)." },
+  { id:"11/14", label:"11/14 D-4", note:"하루 6건(라방 제외): 퀴즈(댓글 166) + 파우치 4천개 사비 결제 + 홍보특파원(139) + 썬드랩핑 + 에르메스 목걸이 선물 공개." },
+  { id:"11/15", label:"11/15 D-3", note:"하루 5건: 기미레이저 리얼 후기(댓글 2.4천)가 최고 반응, 아침 이벤트 232·글로우라인 268로 참여 폭발." },
+  { id:"11/16", label:"11/16 D-1", note:"'대박블프' 키워드 댓글→DM(1.1천) + 쏠싸 화장대 400개 + 빙하수 톤업썬크림 + D-1 300명 예고. (미스트 단품 권유 제외)" },
+  { id:"11/17", label:"11/17 오픈일", note:"하루 11건 전부 코페르(피드 5·릴스 6): 이벤트 총정리 피드 → 오픈 1시간 전 → 21시 오픈 피드 → 21:09 '선착순 전량 품절'(댓글 106, 신규주문 1,804건 인증)." },
+  { id:"11/18", label:"11/18 2차", note:"하루 11건: 긴급공지(11시 1,000박스) → 2차 오픈(댓글은 오픈 피드로) → 팥팩 2건." },
+  { id:"11/19", label:"11/19", note:"미스트 재입고·입문세트, 부담 없는 필링. 피드 카드 2장으로 재고 갱신." },
+  { id:"11/20", label:"11/20", note:"피드 5장(재고·품절 안내) + '블프 3일 남음' 카운트다운 시작. (라방 후기 제외)" },
+  { id:"11/21", label:"11/21", note:"물류 발송 90% 인증, 클렌징오일, 입문세트 14만 풀세트, 이모님 4년 변화사." },
+  { id:"11/22", label:"11/22", note:"마감 전날 6건: 칼마감 예고 → 하트만 찍으면 치킨 → 베프 후기 → 크리스마스 주얼리 반전." },
+  { id:"11/23", label:"11/23 마감", note:"낮 1시 일시마감 → 19:55 재오픈 → 20:55 칼마감 → 23:50 마감. 하루 8건." },
+  { id:"11/24", label:"11/24 최종", note:"오전 10시 최종 마무리 + 종료 인사 피드." }
+];
+
+let currentDate = "ALL";
+
+function renderChips() {
+  const el = document.getElementById("dateChips");
+  el.innerHTML = DATES.map(d =>
+    `<button class="chip ${d.id===currentDate?'active':''} ${d.star?'highlight':''}" data-id="${d.id}">${d.label}</button>`
+  ).join("");
+  el.querySelectorAll(".chip").forEach(btn => {
+    btn.onclick = () => { currentDate = btn.dataset.id; renderTimeline(); };
+  });
+}
+
+function renderTimeline() {
+  renderChips();
+  const meta = DATES.find(d => d.id === currentDate);
+  document.getElementById("dayNote").textContent = meta ? meta.note : "";
+  const list = currentDate === "ALL" ? POSTS : POSTS.filter(p => p.g === currentDate);
+  const el = document.getElementById("cardList");
+  el.innerHTML = list.map((p, idx) => `
+    <article class="card ${p.star?'star':''}">
+      <div class="card-top">
+        <div class="badges">
+          <span class="badge ${p.fmt==='릴스'?'b-reel':'b-feed'}">${p.fmt}</span>
+          ${p.cmt && p.cmt!=='–' ? `<span class="badge b-cmt">💬 ${p.cmt}</span>` : ''}
+          ${p.star ? `<span class="badge b-key">핵심</span>` : ''}
+        </div>
+        <span class="time">${p.date} ${p.time}</span>
+      </div>
+      <div class="card-body">
+        ${p.img ? `<img class="thumb" src="${p.img}" alt="${p.title}" data-idx="${POSTS.indexOf(p)}">` : ''}
+        <div class="info">
+          <h3 class="title">${p.title}</h3>
+          <p class="kv"><b>후킹</b>${p.hook}</p>
+          <p class="kv"><b>구조</b>${p.struct}</p>
+          ${p.react && p.react!=='–' ? `<div class="react">반응 · ${p.react}</div>` : ''}
+        </div>
+      </div>
+      <div class="link-row">
+        <a class="ext" href="${p.url}" target="_blank" rel="noopener">인스타 원문 보기 ↗</a>
+        ${p.img ? `<button class="zoom-btn" data-idx="${POSTS.indexOf(p)}">캡처 크게 보기</button>` : '<span style="color:var(--muted)">캡처 미포함</span>'}
+      </div>
+    </article>
+  `).join("");
+
+  el.querySelectorAll(".thumb, .zoom-btn").forEach(b => {
+    b.onclick = () => openModal(POSTS[Number(b.dataset.idx)]);
+  });
+}
+
+function renderGallery() {
+  const imgs = POSTS.filter(p => p.img);
+  document.getElementById("galleryGrid").innerHTML = imgs.map(p => `
+    <div class="g-item" data-idx="${POSTS.indexOf(p)}">
+      <img src="${p.img}" alt="${p.title}">
+      <div class="g-cap">
+        <strong>${p.date} · ${p.fmt} ${p.cmt && p.cmt!=='–' ? '· 💬'+p.cmt : ''}</strong>
+        <span>${p.title}</span>
+      </div>
+    </div>
+  `).join("");
+  document.querySelectorAll(".g-item").forEach(g => {
+    g.onclick = () => openModal(POSTS[Number(g.dataset.idx)]);
+  });
+}
+
+function openModal(p) {
+  document.getElementById("mImg").src = p.img;
+  document.getElementById("mMeta").innerHTML = `
+    <div style="font-weight:700;font-size:15px;margin-bottom:6px;">${p.date} ${p.time} · ${p.fmt} ${p.cmt&&p.cmt!=='–'?'· 댓글 '+p.cmt:''}</div>
+    <div style="font-weight:600;margin-bottom:6px;">${p.title}</div>
+    <div style="margin-bottom:4px;"><strong>후킹:</strong> ${p.hook}</div>
+    <div style="margin-bottom:4px;"><strong>구조:</strong> ${p.struct}</div>
+    ${p.react&&p.react!=='–'?`<div style="color:var(--green);margin-bottom:6px;"><strong>반응:</strong> ${p.react}</div>`:''}
+    <a class="ext" href="${p.url}" target="_blank" rel="noopener">인스타 원문 열기 ↗</a>
+  `;
+  document.getElementById("modal").classList.add("open");
+}
+
+document.getElementById("mClose").onclick = () => document.getElementById("modal").classList.remove("open");
+document.getElementById("modal").onclick = e => { if (e.target.id === "modal") e.target.classList.remove("open"); };
+
+document.querySelectorAll(".tab").forEach(t => {
+  t.onclick = () => {
+    document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+    t.classList.add("active");
+    const name = t.dataset.tab;
+    ["timeline","gallery","plan"].forEach(id => {
+      document.getElementById("tab-"+id).classList.toggle("hidden", id !== name);
+    });
+  };
+});
+
+renderTimeline();
+renderGallery();
+</script>
+</body>
+</html>

@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>에슬 엠프터 공구 브리핑</title>
+<style>
+  :root{
+    --bg:#F2F4F7;
+    --surface:#FFFFFF;
+    --surface-2:#F7F8FA;
+    --ink:#16233A;
+    --text:#2C3746;
+    --muted:#6A7484;
+    --faint:#98A1AE;
+    --line:#DDE2E8;
+    --line-soft:#EDF0F3;
+    --accent:#C82F55;
+    --accent-2:#D93F63;
+    --accent-soft:#FCF0F3;
+    --reel:#6D3BD1;
+    --reel-soft:#F3EFFC;
+    --carousel:#0E6E86;
+    --carousel-soft:#EAF5F8;
+    --na:#6A7484;
+    --na-soft:#F1F3F6;
+    --ok:#0F766E;
+    --ok-soft:#E8F5F3;
+    --shadow:0 1px 2px rgba(22,35,58,.05), 0 8px 24px -16px rgba(22,35,58,.25);
+    --mono:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0C1420;
+      --surface:#141F31;
+      --surface-2:#182337;
+      --ink:#F1F4F9;
+      --text:#D3DBE6;
+      --muted:#93A0B4;
+      --faint:#75839A;
+      --line:#28354B;
+      --line-soft:#202C40;
+      --accent:#F08AA4;
+      --accent-2:#E2879C;
+      --accent-soft:#2B1A26;
+      --reel:#B9A2F7;
+      --reel-soft:#231B3A;
+      --carousel:#63C6DC;
+      --carousel-soft:#112B34;
+      --na:#93A0B4;
+      --na-soft:#1D293C;
+      --ok:#5FD3C4;
+      --ok-soft:#102A2C;
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 28px -18px rgba(0,0,0,.8);
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0; padding:0; max-width:100%; overflow-x:clip}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:Pretendard, "Noto Sans CJK KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    font-size:14px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:calc(40px + env(safe-area-inset-bottom));
+    word-break:keep-all;
+    overflow-wrap:anywhere;
+  }
+  .mono{font-family:var(--mono); font-variant-numeric:tabular-nums}
+  .wrap{max-width:1100px; margin:0 auto; padding:0 14px}
+  a{color:var(--accent); text-decoration:none}
+  h1,h2,h3,h4{margin:0; color:var(--ink); letter-spacing:-.02em; line-height:1.28}
+  p{margin:0}
+
+  /* ---------- header ---------- */
+  .hdr{
+    background:linear-gradient(168deg,#13243D 0%,#0E1A2C 62%,#221626 100%);
+    color:#fff; padding:20px 0 18px;
+  }
+  .hdr .wrap{padding:0 16px}
+  .eb{font-size:10px; letter-spacing:.2em; font-weight:700; color:#E799AC}
+  .hdr h1{color:#fff; font-size:22px; font-weight:800; margin-top:7px; letter-spacing:-.035em}
+  .hdr .sub{margin-top:7px; font-size:12px; color:#AEB8C7; line-height:1.65}
+  .hdr .sub b{color:#E7ECF3; font-weight:600}
+  .kpis{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1px; margin-top:15px;
+        background:#2A3852; border:1px solid #2A3852; border-radius:10px; overflow:hidden}
+  .kpi{background:#122032; padding:9px 11px; min-width:0}
+  .kpi .v{font-size:15px; font-weight:800; color:#fff; letter-spacing:-.02em; white-space:nowrap}
+  .kpi .v em{font-style:normal; color:#E799AC}
+  .kpi .l{font-size:10px; color:#8E9BB0; margin-top:2px; line-height:1.4}
+  @media (min-width:760px){
+    .hdr{padding:26px 0 22px}
+    .hdr h1{font-size:27px}
+    .kpis{grid-template-columns:repeat(4,minmax(0,1fr)); margin-top:18px}
+    .kpi .v{font-size:17px}
+  }
+
+  /* ---------- tabs ---------- */
+  .tabs{
+    position:sticky; top:0; z-index:30;
+    background:var(--bg);
+    border-bottom:1px solid var(--line);
+  }
+  @supports (backdrop-filter: blur(1px)){
+    .tabs{background:color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px)}
+  }
+  .tabs .wrap{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:2px; padding:0 8px}
+  .tab{
+    appearance:none; border:0; background:none; cursor:pointer;
+    padding:8px 2px 7px; min-width:0; border-bottom:2px solid transparent;
+    color:var(--muted); text-align:center; font-family:inherit;
+  }
+  .tab .tn{display:block; font-size:9px; letter-spacing:.14em; font-weight:700; color:var(--faint)}
+  .tab .tl{display:block; font-size:11.5px; font-weight:700; letter-spacing:-.02em; margin-top:1px;
+           white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .tab[aria-selected="true"]{color:var(--ink); border-bottom-color:var(--accent)}
+  .tab[aria-selected="true"] .tn{color:var(--accent)}
+  @media (min-width:760px){
+    .tabs .wrap{display:flex; gap:28px; padding:0 16px}
+    .tab{padding:12px 0 11px; text-align:left; flex:none}
+    .tab .tl{font-size:13px}
+    .tab .tn{font-size:9.5px}
+  }
+
+  main{padding-top:18px}
+  .panel{display:none}
+  .panel.on{display:block; animation:fade .22s ease}
+  @keyframes fade{from{opacity:0; transform:translateY(4px)} to{opacity:1; transform:none}}
+
+  /* ---------- section ---------- */
+  .sec{margin:0 0 24px}
+  .sec-h{display:flex; align-items:baseline; gap:8px; margin-bottom:3px}
+  .sec-h .no{font-family:var(--mono); font-size:11px; font-weight:700; color:var(--accent); letter-spacing:.08em}
+  .sec-h h2{font-size:16px; font-weight:800}
+  .sec-h .tagx{margin-left:auto; font-size:10px; color:var(--faint); white-space:nowrap}
+  .sec .note{font-size:11.5px; color:var(--muted); line-height:1.6; margin:0 0 11px}
+  .rule{height:1px; background:var(--line); margin:0 0 12px}
+
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow)}
+  .pad{padding:14px}
+
+  /* ---------- summary ---------- */
+  .sum{list-style:none; margin:0; padding:0; display:grid; gap:9px}
+  .sum li{display:grid; grid-template-columns:26px minmax(0,1fr); gap:10px; background:var(--surface);
+          border:1px solid var(--line); border-left:3px solid var(--accent); border-radius:10px;
+          padding:12px 13px; box-shadow:var(--shadow)}
+  .sum .n{grid-column:1; grid-row:1; font-family:var(--mono); font-size:12px; font-weight:700; color:var(--accent); padding-top:2px}
+  .sum h3{grid-column:2; font-size:13.5px; font-weight:800; margin-bottom:4px}
+  .sum p{grid-column:2; font-size:12.5px; color:var(--text); line-height:1.68}
+  .sum b{font-weight:700; color:var(--ink)}
+  @media (min-width:760px){
+    .sum{grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px}
+    .sum li{grid-template-columns:auto minmax(0,1fr)}
+  }
+
+  /* ---------- price ---------- */
+  .price{padding:15px 14px 14px}
+  .pcap{font-size:10.5px; letter-spacing:.06em; font-weight:600; color:var(--muted)}
+  .prow{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; margin-top:5px; max-width:620px}
+  .pold{font-family:var(--mono); font-size:16px; font-weight:500; color:var(--faint); line-height:1.2; white-space:nowrap}
+  .pold s{text-decoration-thickness:1px}
+  .pold .won{font-size:11.5px}
+  .parrow{font-size:13px; color:var(--faint)}
+  .pnew{font-family:var(--mono); font-size:31px; font-weight:700; color:var(--ink);
+        letter-spacing:-.04em; line-height:1; white-space:nowrap}
+  .pnew .won{font-size:12px; margin-left:2px; font-weight:500; color:var(--muted); letter-spacing:0}
+  .pct{margin-left:auto; text-align:right; line-height:1}
+  .pct b{font-family:var(--mono); font-size:31px; font-weight:700; color:var(--accent); letter-spacing:-.04em}
+  .pct span{display:block; font-size:10px; color:var(--muted); letter-spacing:.06em; margin-top:4px}
+  .pbar{margin-top:13px; display:flex; height:9px; border-radius:99px; overflow:hidden; background:var(--surface-2);
+        border:1px solid var(--line); max-width:620px}}
+  .pbar .d{background:var(--accent); width:57%}
+  .pbar .p{background:var(--ink); width:43%; opacity:.78}
+  .plab{display:flex; justify-content:space-between; font-size:10.5px; color:var(--muted); margin-top:5px; max-width:620px}
+  .plab .a{color:var(--accent); font-weight:700}
+  .spec{display:grid; grid-template-columns:minmax(0,1fr); gap:0; margin-top:14px; border-top:1px solid var(--line-soft)}
+  .spec div{display:grid; grid-template-columns:84px minmax(0,1fr); gap:8px; padding:8px 0; border-bottom:1px solid var(--line-soft); font-size:12.5px}
+  .spec dt{color:var(--muted); font-size:11.5px; font-weight:600; padding-top:1px}
+  .spec dd{margin:0; color:var(--text); line-height:1.6}
+  .spec dd b{color:var(--ink); font-weight:700}
+  @media (min-width:760px){
+    .price{padding:18px 18px 16px}
+    .spec{grid-template-columns:1fr 1fr; column-gap:22px}
+    .spec div:last-child{border-bottom:0}
+  }
+
+  /* ---------- rounds ---------- */
+  .rounds{display:flex; flex-wrap:wrap; gap:6px; margin-top:2px}
+  .rd{display:flex; align-items:center; gap:6px; background:var(--surface); border:1px solid var(--line);
+      border-radius:99px; padding:5px 10px 5px 7px; font-size:11.5px; box-shadow:var(--shadow); min-width:0}
+  .rd .dot{width:6px; height:6px; border-radius:50%; background:var(--accent); flex:none}
+  .rd .dm{font-family:var(--mono); font-size:11.5px; font-weight:700; color:var(--ink)}
+  .rd .sn{color:var(--muted); font-size:11px}
+  .rd.now{background:var(--accent-soft); border-color:color-mix(in srgb, var(--accent) 40%, var(--line))}
+  .rd.now .sn{color:var(--accent); font-weight:700}
+  .rdgap{font-size:10.5px; color:var(--faint); align-self:center; padding:0 1px}
+
+  /* ---------- frequency bars ---------- */
+  .freq{display:grid; gap:9px}
+  .fr{display:grid; grid-template-columns:minmax(0,1fr) 46px; gap:8px; align-items:center}
+  .fr .lb{font-size:12.5px; font-weight:600; color:var(--ink); display:flex; align-items:baseline; gap:6px; min-width:0; line-height:1.4; flex-wrap:wrap}
+  .fr .lb .jd{font-size:10px; font-weight:600; color:var(--muted); background:var(--surface-2);
+              border:1px solid var(--line); border-radius:5px; padding:0 5px; white-space:nowrap}
+  .fr .lb .jd.must{color:var(--accent); background:var(--accent-soft); border-color:color-mix(in srgb,var(--accent) 30%,var(--line))}
+  .fr .tr{grid-column:1; height:8px; border-radius:99px; background:var(--surface-2); overflow:hidden; margin-top:2px}
+  .fr .fl{height:100%; background:var(--ink); opacity:.85; border-radius:99px}
+  .fr.must .fl{background:var(--accent); opacity:1}
+  .fr .vl{grid-column:2; grid-row:1 / span 2; font-family:var(--mono); font-size:12px; font-weight:700;
+          color:var(--ink); text-align:right; align-self:center}
+  .fr .vl small{color:var(--faint); font-weight:400}
+  .fr{grid-template-rows:auto auto}
+  @media (min-width:760px){
+    .fr{grid-template-columns:172px minmax(0,1fr) 54px; grid-template-rows:auto; column-gap:14px; row-gap:0; align-items:center}
+    .fr .lb{grid-column:1; grid-row:1; flex-wrap:wrap}
+    .fr .tr{grid-column:2; grid-row:1; margin-top:0}
+    .fr .vl{grid-column:3; grid-row:1; text-align:right}
+  }
+
+  /* ---------- top3 ---------- */
+  .top3{display:grid; gap:10px}
+  @media (min-width:760px){ .top3{grid-template-columns:repeat(3,minmax(0,1fr))} }
+  .t3{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:13px; box-shadow:var(--shadow); min-width:0}
+  .t3 .hd{display:flex; align-items:center; gap:6px; font-size:10.5px; color:var(--muted); letter-spacing:.04em}
+  .t3 .hd .bg{background:var(--accent-soft); color:var(--accent); font-weight:700; border-radius:4px; padding:1px 6px; letter-spacing:0}
+  .t3 .big{font-family:var(--mono); font-size:32px; font-weight:700; color:var(--ink); letter-spacing:-.045em; line-height:1.15; margin-top:6px}
+  .t3 .big small{font-size:13px; font-weight:500; color:var(--muted); margin-left:3px; letter-spacing:0}
+  .t3 .ttl{font-size:12.5px; font-weight:700; color:var(--ink); margin-top:2px; line-height:1.5}
+  .t3 .why{font-size:11.5px; color:var(--muted); line-height:1.6; margin-top:5px}
+  .t3 .sub{margin-top:8px; padding-top:7px; border-top:1px solid var(--line-soft); font-size:11px; color:var(--muted);
+           display:flex; gap:9px; flex-wrap:wrap}
+  .t3 .sub b{font-family:var(--mono); color:var(--ink); font-weight:700}
+  .t3 .lk{display:inline-flex; align-items:center; gap:3px; font-size:11px; font-weight:700; margin-top:8px}
+
+  /* ---------- tables ---------- */
+  .tblwrap{background:var(--surface); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow); overflow:hidden}
+  table.tbl{width:100%; border-collapse:collapse; font-size:12px}
+  table.tbl thead th{background:var(--ink); color:#fff; font-size:10.5px; font-weight:700; letter-spacing:.02em;
+    text-align:left; padding:8px 9px; vertical-align:middle; line-height:1.4}
+  table.tbl td{padding:9px; border-bottom:1px solid var(--line-soft); vertical-align:top; line-height:1.6; color:var(--text)}
+  table.tbl tbody tr:nth-child(even) td{background:var(--surface-2)}
+  table.tbl tbody tr:last-child td{border-bottom:0}
+  table.tbl b{font-weight:700; color:var(--ink)}
+  table.tbl .q{color:var(--ink); font-size:11.5px}
+  table.tbl .c{text-align:center}
+  table.tbl td.fmt{white-space:nowrap; font-size:11.5px}
+  table.tbl td.num{font-family:var(--mono); text-align:right; font-size:11.5px}
+  table.tbl tr.hl td{background:var(--accent-soft)}
+  table.tbl tr.hl td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+  .tbl-scroll{overflow-x:auto; -webkit-overflow-scrolling:touch}
+  @media (max-width:719px){
+    table.tbl thead{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
+    table.tbl, table.tbl tbody, table.tbl tr, table.tbl td{display:block; width:auto}
+    table.tbl tr{border-bottom:1px solid var(--line); padding:4px 0 6px}
+    table.tbl tbody tr:nth-child(even) td{background:none}
+    table.tbl tr.hl{background:var(--accent-soft); box-shadow:inset 3px 0 0 var(--accent)}
+    table.tbl tr.hl td{background:none}
+    table.tbl td{border:0; padding:4px 13px 4px 76px; position:relative; min-height:1.7em}
+    table.tbl td::before{content:attr(data-l); position:absolute; left:13px; top:4px; width:56px;
+      font-size:10.5px; font-weight:700; color:var(--faint); letter-spacing:.02em; line-height:1.75}
+    table.tbl td[data-l=""]::before{content:none}
+    table.tbl td.first{display:block; padding:7px 13px 4px; font-size:13px; text-align:left}
+    table.tbl td.first::before{content:none}
+    table.tbl td.num{text-align:left}
+    table.tbl td.fmt{white-space:normal}
+  }
+
+  /* ---------- filters ---------- */
+  .filters{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:11px; box-shadow:var(--shadow); margin-bottom:12px}
+  .seg{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; background:var(--surface-2);
+       border:1px solid var(--line); border-radius:9px; padding:3px}
+  .seg button{appearance:none; border:0; background:none; font-family:inherit; cursor:pointer;
+    font-size:12px; font-weight:700; color:var(--muted); padding:7px 4px; border-radius:7px; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis; min-width:0}
+  .seg button[aria-pressed="true"]{background:var(--surface); color:var(--ink); box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .seg button .ct{font-family:var(--mono); font-size:10.5px; color:var(--faint); margin-left:3px}
+  .seg button[aria-pressed="true"] .ct{color:var(--accent)}
+  .search{margin-top:9px; display:flex; align-items:center; gap:8px; border:1px solid var(--line); border-radius:9px;
+          background:var(--surface-2); padding:0 11px}
+  .search input{flex:1; min-width:0; border:0; background:none; outline:none; font-family:inherit; font-size:13px;
+                color:var(--ink); padding:9px 0}
+  .search input::placeholder{color:var(--faint)}
+  .search input::-webkit-search-cancel-button{-webkit-appearance:none; appearance:none}
+  .fnote{font-size:10.5px; color:var(--faint); margin:7px 2px 0; line-height:1.55}
+  .search .ic{font-size:12px; color:var(--faint)}
+  .search .clr{appearance:none; border:0; background:none; font-family:inherit; font-size:11px; color:var(--muted);
+               cursor:pointer; padding:2px 0 2px 4px; display:none}
+  .search.has .clr{display:block}
+  .chips{display:flex; flex-wrap:wrap; gap:5px; margin-top:9px}
+  .chip{appearance:none; font-family:inherit; cursor:pointer; border:1px solid var(--line); background:var(--surface-2);
+        color:var(--muted); font-size:11.5px; font-weight:600; border-radius:99px; padding:4px 10px; min-width:0;
+        white-space:nowrap}
+  .chip[aria-pressed="true"]{background:var(--ink); border-color:var(--ink); color:#fff}
+  .chip[aria-pressed="true"] .k{color:#D9A5B3}
+  .chip .k{font-family:var(--mono); font-size:10px; color:var(--faint); margin-left:3px}
+  .fcount{font-size:11.5px; color:var(--muted); margin:10px 2px 0}
+  .fcount b{font-family:var(--mono); color:var(--ink)}
+
+  /* ---------- post cards ---------- */
+  .posts{display:grid; gap:10px}
+  @media (min-width:820px){ .posts{grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:start} }
+  .post{background:var(--surface); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow);
+        overflow:hidden; min-width:0}
+  .post .ph{display:flex; align-items:center; gap:7px; padding:10px 12px 0; flex-wrap:wrap}
+  .post .ac{font-size:12px; font-weight:800; color:var(--ink); letter-spacing:-.01em}
+  .post .dt{margin-left:auto; font-family:var(--mono); font-size:11px; color:var(--muted); white-space:nowrap}
+  .post .fmt{font-size:10px; font-weight:700; border-radius:5px; padding:1px 6px; white-space:nowrap}
+  .fmt.r{background:var(--reel-soft); color:var(--reel)}
+  .fmt.c{background:var(--carousel-soft); color:var(--carousel)}
+  .fmt.n{background:var(--na-soft); color:var(--na)}
+  .fmtbox{display:inline-flex; gap:4px; flex-wrap:wrap}
+  .post .rd-tag{font-size:10px; font-weight:700; color:var(--accent); background:var(--accent-soft);
+                border-radius:5px; padding:1px 6px; white-space:nowrap}
+  .post .body{padding:8px 12px 0}
+  .post .hook{font-size:13.5px; font-weight:700; color:var(--ink); line-height:1.55; letter-spacing:-.015em}
+  .post .hook::before{content:"“"; color:var(--accent); margin-right:1px}
+  .post .hook::after{content:"”"; color:var(--accent); margin-left:1px}
+  .post dl{margin:8px 0 0; display:grid; gap:5px}
+  .post dl > div{display:grid; grid-template-columns:56px minmax(0,1fr); gap:8px}
+  .post dt{font-size:10px; font-weight:700; color:var(--faint); letter-spacing:.02em; padding-top:2px}
+  .post dd{margin:0; font-size:12px; color:var(--text); line-height:1.62}
+  .post .mts{display:flex; gap:11px; flex-wrap:wrap; margin:9px 12px 0; padding-top:8px; border-top:1px solid var(--line-soft);
+             font-size:10.5px; color:var(--muted)}
+  .post .mts span{white-space:nowrap}
+  .post .mts b{font-family:var(--mono); font-size:12px; color:var(--ink); font-weight:700; margin-left:3px}
+  .post .mts b.zw{color:var(--faint); font-weight:400}
+  .post .ft{display:flex; align-items:center; gap:8px; padding:8px 12px 10px; flex-wrap:wrap}
+  .post .ft a{display:inline-flex; align-items:center; gap:4px; font-size:11px; font-weight:700;
+              border:1px solid var(--line); border-radius:7px; padding:3px 8px; background:var(--surface-2)}
+  .post .ft .sc{font-family:var(--mono); font-size:10px; color:var(--faint); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%}
+  .post .xn{margin:7px 12px 0; font-size:11px; color:var(--muted); background:var(--surface-2); border-left:2px solid var(--line);
+            padding:5px 8px; border-radius:0 5px 5px 0; line-height:1.55}
+  .empty{background:var(--surface); border:1px dashed var(--line); border-radius:12px; padding:26px 14px; text-align:center;
+         color:var(--muted); font-size:12.5px}
+
+  /* ---------- thumbnails ---------- */
+  .mbody{display:grid; grid-template-columns:84px minmax(0,1fr); gap:11px; padding:9px 12px 0; align-items:start}
+  .mbody .body{padding:0}
+  .thb{appearance:none; -webkit-appearance:none; padding:0; margin:0; border:1px solid var(--line);
+       background:var(--surface-2); width:84px; aspect-ratio:1/1; border-radius:10px; overflow:hidden;
+       cursor:zoom-in; display:block; min-width:0}
+  .thb img{display:block; width:100%; height:100%; object-fit:cover}
+  .thb:active{transform:scale(.98)}
+  @media (min-width:560px){
+    .mbody{grid-template-columns:104px minmax(0,1fr); gap:13px}
+    .thb{width:104px}
+  }
+
+  .t3m{appearance:none; -webkit-appearance:none; padding:0; margin:0 0 10px; border:1px solid var(--line);
+       display:block; width:100%; aspect-ratio:4/3; background:var(--surface-2); border-radius:9px;
+       overflow:hidden; cursor:zoom-in}
+  .t3m img{display:block; width:100%; height:100%; object-fit:cover; object-position:50% 28%}
+
+  .tl li.mi{display:grid; grid-template-columns:minmax(0,1fr) 58px; column-gap:11px}
+  .tl li.mi > .st, .tl li.mi > .wt, .tl li.mi > .wy{grid-column:1; min-width:0}
+  .tl .tlb{grid-column:2; grid-row:1 / span 3; align-self:start; margin-top:1px;
+           appearance:none; -webkit-appearance:none; padding:0; border:1px solid var(--line);
+           background:var(--surface-2); width:58px; aspect-ratio:1/1; border-radius:8px;
+           overflow:hidden; cursor:zoom-in}
+  .tl .tlb img{display:block; width:100%; height:100%; object-fit:cover}
+
+  .tbl a[href*="instagram.com/p"]{display:inline-flex; align-items:center; gap:5px; white-space:nowrap; font-weight:700}
+  .tbl a .ttn{width:22px; height:22px; border-radius:5px; object-fit:cover; margin:0;
+              border:1px solid var(--line); background:var(--surface-2); flex:none}
+
+  /* ---------- gallery ---------- */
+  .gal{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px}
+  @media (min-width:560px){ .gal{grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px} }
+  @media (min-width:900px){ .gal{grid-template-columns:repeat(7,minmax(0,1fr)); gap:7px} }
+  .gt{appearance:none; -webkit-appearance:none; padding:0; margin:0; border:0; position:relative;
+      display:block; width:100%; aspect-ratio:1/1; background:var(--surface-2); border-radius:8px;
+      overflow:hidden; cursor:zoom-in}
+  .gt img{display:block; width:100%; height:100%; object-fit:cover}
+  .gt:active{transform:scale(.98)}
+  .gt .gf{position:absolute; left:4px; bottom:4px; font-size:8.5px; font-weight:800; letter-spacing:.02em;
+          color:#fff; background:rgba(10,16,26,.6); border-radius:4px; padding:1px 4px}
+  .gt .gd{position:absolute; right:4px; top:4px; font-family:var(--mono); font-size:8.5px; font-weight:700;
+          color:#fff; background:rgba(10,16,26,.6); border-radius:4px; padding:1px 4px}
+  .galnote{font-size:10.5px; color:var(--faint); margin-top:8px}
+
+  /* ---------- lightbox ---------- */
+  .lbox{position:fixed; inset:0; z-index:120; display:none; background:rgba(6,10,16,.975);
+      -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);
+      padding:calc(46px + env(safe-area-inset-top)) 46px calc(20px + env(safe-area-inset-bottom));
+      align-items:center; justify-content:center}
+  .lbox.on{display:flex}
+  .lbox figure{margin:0; max-width:100%; max-height:100%; display:flex; flex-direction:column;
+             align-items:center; gap:12px; min-height:0}
+  .lbox img{display:block; max-width:100%; max-height:64vh; border-radius:10px; object-fit:contain; background:#000}
+  .lbox figcaption{color:#E8EDF4; font-size:12px; line-height:1.65; text-align:center; max-width:460px;
+                 overflow-y:auto; max-height:30vh; word-break:keep-all}
+  .lbox figcaption b{color:#fff; font-size:12.5px}
+  .lbox figcaption .meta{display:block; color:#9AA7B8; font-family:var(--mono); font-size:10.5px; margin-top:4px}
+  .lbox figcaption a{color:#F3A9BC; font-weight:700; font-size:11.5px; display:inline-block; margin-top:8px}
+  .lbox .lbx, .lbox .lbp, .lbox .lbnx{position:absolute; appearance:none; -webkit-appearance:none; border:1px solid rgba(255,255,255,.26);
+      background:rgba(255,255,255,.1); color:#fff; border-radius:99px; cursor:pointer;
+      display:flex; align-items:center; justify-content:center; line-height:1}
+  .lbox .lbx{top:calc(10px + env(safe-area-inset-top)); right:12px; width:34px; height:34px; font-size:15px}
+  .lbox .lbn{position:absolute; left:14px; top:calc(16px + env(safe-area-inset-top)); color:#9AA7B8;
+           font-family:var(--mono); font-size:11px}
+  .lbox .lbp{left:6px; top:50%; transform:translateY(-50%); width:34px; height:52px; font-size:20px}
+  .lbox .lbnx{right:6px; top:50%; transform:translateY(-50%); width:34px; height:52px; font-size:20px}
+  .lbox .lbp[hidden], .lbox .lbnx[hidden]{display:none}
+  @media (min-width:760px){
+    .lbox img{max-height:70vh}
+    .lbox{padding-left:64px; padding-right:64px}
+  }
+
+  .legend{background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:11px 12px; margin-top:12px}
+  .legend h4{font-size:11.5px; font-weight:800; margin-bottom:5px}
+  .legend ul{margin:0; padding-left:15px; font-size:11.5px; color:var(--muted); line-height:1.7}
+  .legend b{color:var(--ink); font-weight:700; font-family:var(--mono); font-size:11px}
+
+  /* ---------- sani timeline ---------- */
+  .tl{position:relative; padding-left:19px; margin:0; list-style:none}
+  .tl::before{content:""; position:absolute; left:4px; top:6px; bottom:8px; width:1.5px; background:var(--line)}
+  .tl li{position:relative; padding:0 0 13px}
+  .tl li:last-child{padding-bottom:0}
+  .tl li::before{content:""; position:absolute; left:-19px; top:5px; width:9px; height:9px; border-radius:50%;
+    background:var(--surface); border:2px solid var(--faint)}
+  .tl li.key::before{border-color:var(--accent); background:var(--accent)}
+  .tl li.first::before{border-color:var(--ink); background:var(--ink)}
+  .tl .st{display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:10.5px; color:var(--muted)}
+  .tl .st .dt{font-family:var(--mono); font-weight:700; color:var(--ink); font-size:11px}
+  .tl .st .stg{font-weight:700; color:var(--accent); letter-spacing:.02em}
+  .tl .wt{font-size:13px; font-weight:700; color:var(--ink); line-height:1.55; margin-top:2px}
+  .tl .wy{font-size:11.5px; color:var(--muted); line-height:1.6; margin-top:2px}
+
+  /* ---------- copy template ---------- */
+  .tmpl{background:var(--surface); border:1px solid var(--line); border-radius:12px; overflow:hidden; box-shadow:var(--shadow)}
+  .tmpl .ln{display:grid; grid-template-columns:24px minmax(0,1fr); gap:9px; padding:9px 13px; border-bottom:1px solid var(--line-soft)}
+  .tmpl .ln:last-child{border-bottom:0}
+  .tmpl .ln .no{font-family:var(--mono); font-size:10.5px; font-weight:700; color:var(--accent); padding-top:2px}
+  .tmpl .ln .tx{font-size:12.5px; color:var(--ink); line-height:1.6; font-weight:600}
+  .tmpl .ln .rl{font-size:11px; color:var(--muted); line-height:1.55; margin-top:2px; font-weight:400}
+  .tmpl .ln .my{font-size:11.5px; color:var(--ok); line-height:1.55; margin-top:4px; padding-left:8px;
+                border-left:2px solid color-mix(in srgb, var(--ok) 40%, var(--line)); font-weight:400}
+  .tmpl .ln .my b{color:var(--ok); font-weight:700; font-size:10.5px; letter-spacing:.04em}
+  .tmpl .ln .my b::after{content:" ·"; color:var(--faint); font-weight:400}
+
+  /* ---------- copy drafts ---------- */
+  .cuts{display:grid; gap:10px; position:relative}
+  @media (min-width:820px){ .cuts{grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px} }
+  .cut{background:var(--surface); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow);
+       overflow:hidden; min-width:0; display:flex; flex-direction:column}
+  .cut .ch{display:flex; align-items:center; gap:6px; padding:10px 12px 8px; flex-wrap:wrap; border-bottom:1px solid var(--line-soft)}
+  .cut .when{font-family:var(--mono); font-size:11px; font-weight:700; color:#fff; background:var(--ink);
+             border-radius:5px; padding:1px 7px; letter-spacing:.02em}
+  .cut .lb{font-size:11.5px; font-weight:700; color:var(--ink)}
+  .cut .nm{margin-left:auto; font-size:10.5px; color:var(--muted)}
+  .cut .cp{padding:10px 12px 4px; font-size:12.5px; color:var(--text); line-height:1.7; flex:1}
+  .cut .cp [data-copy]{user-select:text; -webkit-user-select:text}
+  .cut .cp .go{font-size:10.5px; font-weight:700; color:var(--faint); letter-spacing:.04em; display:block; margin-bottom:3px}
+  .cut .bp{display:flex; align-items:center; gap:8px; padding:0 12px 11px; flex-wrap:wrap}
+  .btn{appearance:none; font-family:inherit; cursor:pointer; border:1px solid var(--line); background:var(--surface-2);
+       color:var(--ink); font-size:11.5px; font-weight:700; border-radius:7px; padding:5px 10px}
+  .btn:active{transform:translateY(1px)}
+  .btn.pri{background:var(--ink); border-color:var(--ink); color:#fff}
+  .btn .mn{font-family:var(--mono); font-size:10.5px; margin-left:4px; opacity:.8}
+  .done{font-size:11px; font-weight:700; color:var(--ok)}
+
+  /* ---------- checklist ---------- */
+  .chkl{display:grid; gap:1px; background:var(--line-soft); border:1px solid var(--line); border-radius:11px; overflow:hidden}
+  .chk{display:grid; grid-template-columns:20px minmax(0,1fr); gap:9px; align-items:start; background:var(--surface);
+       padding:11px 12px; cursor:pointer}
+  .chk input{appearance:none; width:19px; height:19px; border:1.5px solid var(--faint); border-radius:5px; margin:1px 0 0;
+             background:var(--surface); position:relative; cursor:pointer; flex:none}
+  .chk input:checked{background:var(--accent); border-color:var(--accent)}
+  .chk input:checked::after{content:""; position:absolute; left:6px; top:2px; width:4px; height:9px;
+    border:solid #fff; border-width:0 2px 2px 0; transform:rotate(42deg)}
+  .chk .ct2{font-size:12.5px; color:var(--ink); line-height:1.6; font-weight:600}
+  .chk .cd{display:block; font-size:11px; color:var(--muted); font-weight:400; line-height:1.55; margin-top:3px}
+  .chk input:checked + .ct2{color:var(--faint); text-decoration:line-through; text-decoration-thickness:1px}
+  .chk input:checked + .ct2 .cd{text-decoration:none; color:var(--faint)}
+  .chk-lbl{font-size:10px; font-weight:700; letter-spacing:.1em; color:var(--faint); margin:14px 0 6px}
+  .chk-lbl.first{margin-top:2px}
+
+  /* ---------- risk / principles ---------- */
+  .risks{display:grid; gap:9px}
+  @media (min-width:760px){ .risks{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  .risk{background:var(--surface); border:1px solid var(--line); border-left:3px solid var(--accent-2);
+        border-radius:10px; padding:11px 12px; box-shadow:var(--shadow); min-width:0}
+  .risk h4{font-size:12.5px; font-weight:800; display:flex; gap:6px; align-items:baseline}
+  .risk h4 .rn{font-family:var(--mono); font-size:10.5px; color:var(--accent)}
+  .risk p{font-size:11.5px; color:var(--muted); line-height:1.65; margin-top:3px}
+  .risk p b{color:var(--ink); font-weight:700}
+
+  .quote{background:var(--ink); color:#fff; border-radius:12px; padding:16px 15px; position:relative; overflow:hidden}
+  .quote .eb2{font-size:9.5px; letter-spacing:.18em; font-weight:700; color:#E799AC}
+  .quote p{font-size:13px; line-height:1.75; color:#E6ECF4; margin-top:7px; font-weight:600; letter-spacing:-.01em}
+  .quote p em{font-style:normal; color:#F2B3C3}
+  .quote .ln3{margin-top:9px; font-size:11px; color:#93A0B4; line-height:1.6}
+
+  /* ---------- footer ---------- */
+  .foot{margin:26px 0 0; padding:14px 0 0; border-top:1px solid var(--line); font-size:10.5px; color:var(--faint); line-height:1.7}
+  .foot b{color:var(--muted); font-weight:600}
+  .hidden{display:none !important}
+  .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="wrap">
+    <div class="eb">ESSL EMPTER · 타사 공구 전수 분석</div>
+    <h1>에슬 엠프터 공구 브리핑</h1>
+    <p class="sub">2026.07 ~ 12.17 확인분 · 인스타 계정 <b>10곳</b> + 작성자 미확인 8건 · 게시물 <b>53건</b> 원문 링크 수록<br>회의에서 바로 보는 의사결정 자료</p>
+    <div class="kpis">
+      <div class="kpi"><div class="v mono">218,000 <em>→</em> 93,000</div><div class="l">정상가 → 공구가(원)</div></div>
+      <div class="kpi"><div class="v mono"><em>57%</em> 할인</div><div class="l">9개 라운드 전부 동일</div></div>
+      <div class="kpi"><div class="v mono">53건</div><div class="l">릴스·캐러셀 아카이브</div></div>
+      <div class="kpi"><div class="v mono">2~3주</div><div class="l">새 셀러 유입 간격</div></div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs" role="tablist" aria-label="브리핑 섹션">
+  <div class="wrap">
+    <button class="tab" role="tab" aria-selected="true" aria-controls="p1" id="t1" data-tab="p1">
+      <span class="tn">01</span><span class="tl">요약·표준</span></button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="p2" id="t2" data-tab="p2">
+      <span class="tn">02</span><span class="tl">릴스·전수</span></button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="p3" id="t3" data-tab="p3">
+      <span class="tn">03</span><span class="tl">사니엘</span></button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="p4" id="t4" data-tab="p4">
+      <span class="tn">04</span><span class="tl">적용안</span></button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- ============ 01 ============ -->
+  <section class="panel on" id="p1" role="tabpanel" aria-labelledby="t1">
+
+    <div class="sec">
+      <div class="sec-h"><span class="no">01</span><h2>회의 3줄 요약</h2><span class="tagx">이 3줄이 결론</span></div>
+      <div class="rule"></div>
+      <ol class="sum">
+        <li>
+          <span class="n">1</span>
+          <h3>시장 표준은 이미 고정됐다</h3>
+          <p>정상가 218,000원 → <b>공구가 93,000원(57%)</b>, 구성은 <b>EMS 마스크 + 본체 2개 + 충전 케이블(+거치대)</b>. 증정은 <b>선착순 15~30명</b>(풋패치·승모근패치·미백크림). 7/23 민스샵 이후 <b>9개 라운드</b>가 2~3주 간격으로 계속 붙고 있다.</p>
+        </li>
+        <li>
+          <span class="n">2</span>
+          <h3>소구는 '중안부' 하나로 수렴</h3>
+          <p>확인 계정 <b>9/11이 첫 줄에서 중안부</b>(길이·숏안부·롱안부), <b>8/11이 15분</b>, <b>7/11이 핸즈프리</b>. 반응 1위도 중안부 문제제기 릴스다 — 사니엘 10/3 <b>댓글 2,915</b>, 10/4 <b>좋아요 847</b>.</p>
+        </li>
+        <li>
+          <span class="n">3</span>
+          <h3>전환은 릴스가 아니라 캐러셀</h3>
+          <p>릴스 = 도달·팔로워·후기 / 캐러셀 = 오픈 공지(스펙·가격·증정)·사용법·Q&A·마감. 오픈 후 댓글창은 <b>'구매완료❤️' 인증판</b>으로 바뀐다(사니엘 2차 댓글 49개 대부분, 작성자가 전부 하트). <b>이 3종 세트를 그대로 가져온다.</b></p>
+        </li>
+      </ol>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><span class="no">02</span><h2>시장 표준 조건</h2><span class="tagx">협상·기획 기준값</span></div>
+      <div class="rule"></div>
+      <div class="card price">
+        <div class="pcap">정상가 → 공구가</div>
+        <div class="prow">
+          <span class="pold"><s>218,000</s><span class="won">원</span></span>
+          <span class="parrow">→</span>
+          <span class="pnew">93,000<span class="won">원</span></span>
+          <span class="pct"><b>57%</b><span>할인</span></span>
+        </div>
+        <div class="pbar" aria-hidden="true"><div class="d"></div><div class="p"></div></div>
+        <div class="plab"><span class="a">할인 57%</span><span>실결제 43%</span></div>
+        <dl class="spec">
+          <div><dt>구성</dt><dd>EMS 마스크 + <b>본체 2개</b> + 충전 케이블 <span style="color:var(--muted)">(+충전 거치대·설명서)</span></dd></div>
+          <div><dt>증정</dt><dd>선착순 <b>15명(비비드윤) / 20명(사니엘·윤블링) / 30명(한연아)</b> — 풋패치·승모근패치·미백크림, 36,000~84,000원 상당</dd></div>
+          <div><dt>공구 기간</dt><dd><b>2~4일</b> 기본(사니엘 10/5~7, 윤블링, 플리에 12/3~6) / 길게는 <b>11일</b>(예레브 12/3~14), 레이디미미 11/27~12/7 연장</dd></div>
+          <div><dt>오픈 시각</dt><dd><b>오전 10시 또는 11시</b> — 비비드윤 10:00, 사니엘 11:00, 윤블링·한연아 10:00</dd></div>
+          <div><dt>마감</dt><dd>대부분 <b>자정 또는 오전 10시</b></dd></div>
+          <div><dt>병행 소구</dt><dd>코페르 딥프팅 앰플(레이디미미), 미백크림(한연아)</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><span class="no">03</span><h2>공구 주기 · 9개 라운드</h2><span class="tagx">2~3주 간격</span></div>
+      <div class="rule"></div>
+      <div class="rounds">
+        <span class="rd"><span class="dot"></span><span class="dm">7/23</span><span class="sn">민스샵 첫 프로모션</span></span>
+        <span class="rd"><span class="dot"></span><span class="dm">8/24</span><span class="sn">한연아</span></span>
+        <span class="rd"><span class="dot"></span><span class="dm">9/14</span><span class="sn">미확인</span></span>
+        <span class="rd"><span class="dot"></span><span class="dm">10/5</span><span class="sn">사니엘 1차</span></span>
+        <span class="rd"><span class="dot"></span><span class="dm">10/19</span><span class="sn">w라벨</span></span>
+        <span class="rd"><span class="dot"></span><span class="dm">11/16</span><span class="sn">사니엘 2차</span></span>
+        <span class="rd"><span class="dot"></span><span class="dm">12/3</span><span class="sn">예레브·플리에</span></span>
+        <span class="rd"><span class="dot"></span><span class="dm">12/7</span><span class="sn">비비드유니</span></span>
+        <span class="rd now"><span class="dot"></span><span class="dm">12/17</span><span class="sn">윤블링 2차 · 오늘</span></span>
+      </div>
+      <p class="note" style="margin-top:9px">※ 9/14 라운드는 작성자 미확인 게시물만 확인됨. 공구 기간·가격은 인스타 원문 + 공구 아카이브(공구픽·공구팡팡·공구잇·맘캘린더) 교차 확인.</p>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><span class="no">04</span><h2>소구 키워드 빈도</h2><span class="tagx">확인 11곳 기준</span></div>
+      <div class="rule"></div>
+      <div class="freq">
+        <div class="fr must"><div class="lb"><span>중안부</span><span style="font-size:11px;color:var(--muted);font-weight:400">길이·숏안부·롱안부</span><span class="jd must">첫 줄 1순위</span></div><div class="vl">9<small>/11</small></div><div class="tr"><div class="fl" style="width:81.8%"></div></div></div>
+        <div class="fr must"><div class="lb"><span>하루 15분</span><span class="jd must">필수</span></div><div class="vl">8<small>/11</small></div><div class="tr"><div class="fl" style="width:72.7%"></div></div></div>
+        <div class="fr must"><div class="lb"><span>핸즈프리</span><span style="font-size:11px;color:var(--muted);font-weight:400">손 안 대고</span><span class="jd must">필수</span></div><div class="vl">7<small>/11</small></div><div class="tr"><div class="fl" style="width:63.6%"></div></div></div>
+        <div class="fr"><div class="lb"><span>사각턱·이중턱 3WAY</span><span class="jd">서브</span></div><div class="vl">6<small>/11</small></div><div class="tr"><div class="fl" style="width:54.5%"></div></div></div>
+        <div class="fr"><div class="lb"><span>시술·고가 디바이스 대체</span><span class="jd">가격 명분</span></div><div class="vl">5<small>/11</small></div><div class="tr"><div class="fl" style="width:45.5%"></div></div></div>
+        <div class="fr"><div class="lb"><span>완판·품절·재고 희소성</span><span class="jd">마감 카피</span></div><div class="vl">4<small>/11</small></div><div class="tr"><div class="fl" style="width:36.4%"></div></div></div>
+        <div class="fr"><div class="lb"><span>내돈내산·전공/경력 신뢰</span><span class="jd">사니엘·예레브·w라벨</span></div><div class="vl">4<small>/11</small></div><div class="tr"><div class="fl" style="width:36.4%"></div></div></div>
+        <div class="fr"><div class="lb"><span>병행템</span><span style="font-size:11px;color:var(--muted);font-weight:400">코페르 앰플·미백크림</span><span class="jd">우리 강점</span></div><div class="vl">2<small>/11</small></div><div class="tr"><div class="fl" style="width:18.2%"></div></div></div>
+        <div class="fr"><div class="lb"><span>인체적용시험 수치</span><span class="jd">윤블링만</span></div><div class="vl">1<small>/11</small></div><div class="tr"><div class="fl" style="width:9.1%"></div></div></div>
+      </div>
+      <p class="note" style="margin-top:10px">회의 판단 — 중안부·15분·핸즈프리는 <b style="color:var(--accent)">필수</b>, 3WAY·대체 소구는 스펙 캐러셀에서 소화, 희소성은 마감일 카피에만, 인체적용시험 수치는 캐러셀 신뢰 블록에만.</p>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><span class="no">05</span><h2>숫자로 터진 소구 Top 3</h2><span class="tagx">전부 사니엘 · 원문 링크</span></div>
+      <div class="rule"></div>
+      <div class="top3">
+        <div class="t3"><button class="t3m" type="button" data-lb="DeByS1SyCNH" aria-label="표지 크게 보기"><img src="thumbs/DeByS1SyCNH.jpg" loading="lazy" decoding="async" alt="사니엘 블랑 게시물 표지"></button>
+          <div class="hd"><span class="bg">댓글 1위</span><span>10/03 릴스</span></div>
+          <div class="big">2,915<small>댓글</small></div>
+          <div class="ttl">"중안부정병말기 → 숏안부"</div>
+          <div class="why">콘텐츠가 터진 게 아니라 <b>댓글 한 단어로 링크를 주는 장치</b>가 만든 숫자. 댓글 [숏안부] → 미리 링크 DM.</div>
+          <div class="sub"><span>좋아요 <b>429</b></span><span>리포스트 <b>14</b></span><span>공유 <b>425</b></span></div>
+          <a class="lk" href="https://www.instagram.com/p/DeByS1SyCNH/" target="_blank" rel="noopener">원문 열기 ↗</a></div>        <div class="t3"><button class="t3m" type="button" data-lb="DeDs-HRS5pT" aria-label="표지 크게 보기"><img src="thumbs/DeDs-HRS5pT.jpg" loading="lazy" decoding="async" alt="사니엘 블랑 게시물 표지"></button>
+          <div class="hd"><span class="bg">좋아요 1위</span><span>10/04 릴스</span></div>
+          <div class="big">847<small>좋아요</small></div>
+          <div class="ttl">하트 댓글 추첨 + "동안 비율 1:1:0.8~0.9"</div>
+          <div class="why">오픈 전에 사람을 모으는 이벤트 릴스. 캡션에 "어제 릴스 1개로 팔로워 1,500명↑"이라고 직접 적었다.</div>
+          <div class="sub"><span>댓글 <b>1,959</b></span><span>리포스트 <b>22</b></span><span>공유 <b>424</b></span></div>
+          <a class="lk" href="https://www.instagram.com/p/DeDs-HRS5pT/" target="_blank" rel="noopener">원문 열기 ↗</a></div>        <div class="t3"><button class="t3m" type="button" data-lb="DeEBlYXyOx9" aria-label="표지 크게 보기"><img src="thumbs/DeEBlYXyOx9.jpg" loading="lazy" decoding="async" alt="사니엘 블랑 게시물 표지"></button>
+          <div class="hd"><span class="bg">공유 1위</span><span>10/04 릴스</span></div>
+          <div class="big">663<small>공유</small></div>
+          <div class="ttl">"인중축소·거상은 못 하겠다(흉터 후기)"</div>
+          <div class="why"><b>공유가 좋아요(656)보다 많은 유일한 케이스</b> — 문제 공감형은 저장·공유되며 팔로워 유입을 만든다.</div>
+          <div class="sub"><span>좋아요 <b>656</b></span><span>댓글 <b>643</b></span><span>리포스트 <b>21</b></span></div>
+          <a class="lk" href="https://www.instagram.com/p/DeEBlYXyOx9/" target="_blank" rel="noopener">원문 열기 ↗</a></div>      </div>
+      <div class="card pad" style="margin-top:11px">
+        <h3 style="font-size:12.5px;margin-bottom:6px">읽어야 할 3가지</h3>
+        <ul style="margin:0;padding-left:16px;font-size:12px;color:var(--text);line-height:1.75">
+          <li><b>댓글 수는 '이벤트 설계'가 만든 숫자.</b> 오픈 공지 캐러셀은 103·49에 그쳤다 → 댓글은 오픈 공지가 아니라 <b>예열 릴스</b>에서 벌어야 한다.</li>
+          <li><b>공유가 좋아요보다 큰 케이스가 있다.</b> 친구에게 보내는 문제 공감형 콘텐츠가 도달을 만든다.</li>
+          <li><b>오픈 후에는 댓글의 목적이 바뀐다.</b> 2차 오픈 댓글창은 "구매완료❤️" 인증으로 채워지고 작성자가 전부 하트를 눌러준다 = 사회적 증거 + 알고리즘 노출.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><span class="no">06</span><h2>릴스 vs 캐러셀 역할 분담</h2><span class="tagx">전 계정 공통 패턴</span></div>
+      <div class="rule"></div>
+      <div class="tblwrap">
+        <table class="tbl">
+          <thead><tr><th style="width:15%">단계</th><th style="width:13%">형식</th><th style="width:38%">하는 일</th><th style="width:34%">실제 카피 예</th></tr></thead>
+          <tbody>
+            <tr><td class="first" data-l="">D-3~D-5</td><td class="fmt" data-l="형식"><span class="fmt r">릴스</span></td><td data-l="하는 일">문제 제기·공감·내돈내산 후기. 저장·공유로 도달 확보</td><td class="q" data-l="카피">"오늘도 중력에 져버린 내 얼굴…" / "중안부정병말기에서 숏안부가 되"</td></tr>
+            <tr><td class="first" data-l="">D-2</td><td class="fmt" data-l="형식"><span class="fmt r">릴스</span></td><td data-l="하는 일">이벤트(댓글 키워드·하트)로 댓글·팔로우 폭발</td><td class="q" data-l="카피">"댓글에 [숏안부] 남겨주시면 미리 링크 드릴께요"</td></tr>
+            <tr><td class="first" data-l="">D-1</td><td class="fmt" data-l="형식"><span class="fmt c">캐러셀</span></td><td data-l="하는 일">스펙·가격·증정·구성 확정 공지</td><td class="q" data-l="카피">"정상가 218,000 / 공구가 93,000(57%)"</td></tr>
+            <tr><td class="first" data-l="">D-DAY 오전</td><td class="fmt" data-l="형식"><span class="fmtbox"><span class="fmt c">캐러셀</span><span class="fmt r">릴스</span></span></td><td data-l="하는 일">오픈 알림 + 모닝 이벤트</td><td class="q" data-l="카피">"잠시 후 오전 10시 OPEN" / "(모닝EVENT) 중안부 고민이신분들 손"</td></tr>
+            <tr><td class="first" data-l="">D+1~마감</td><td class="fmt" data-l="형식"><span class="fmt c">캐러셀</span></td><td data-l="하는 일">사용법·Q&A·주의사항(문의 흡수)</td><td class="q" data-l="카피">"모드별 설명과 자주 쓰는 단계, 조작법과 관리법"</td></tr>
+            <tr><td class="first" data-l="">마감일</td><td class="fmt" data-l="형식"><span class="fmtbox"><span class="fmt r">릴스</span><span class="fmt c">캐러셀</span></span></td><td data-l="하는 일">마감 임박·품절·다음 오픈 미정</td><td class="q" data-l="카피">"오늘 마감!!! / 다음 오픈 미정이라 필요하신 분들 빠른 주문"</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="quote">
+        <div class="eb2">한 장 요약</div>
+        <p><em>"중안부(숏안부) ➜ 15분 핸즈프리 ➜ 시술 대체"</em> 3단 소구로, D-5 예열 릴스(댓글 키워드로 링크 DM) → D-1 스펙 캐러셀 → 오전 10시 오픈 → 사용법 캐러셀 → 마감일 희소성. 오픈 후 댓글은 '구매완료'로 채우고 전부 하트. 가격은 218,000→93,000(57%), 선착순 증정은 풋패치류, 병행은 코페르 앰플로 차별화.</p>
+        <div class="ln3">회의 마지막에 이 줄만 남겨도 됩니다.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 02 ============ -->
+  <section class="panel" id="p2" role="tabpanel" aria-labelledby="t2">
+
+    <div class="sec">
+      <div class="sec-h"><span class="no">01</span><h2>계정별 소구 비교</h2><span class="tagx">확인 10곳</span></div>
+      <div class="rule"></div>
+      <div class="tblwrap">
+        <div class="tbl-scroll">
+          <table class="tbl">
+            <thead><tr>
+              <th style="width:15%">계정</th><th style="width:13%">메인 소구</th><th style="width:17%">보조 소구</th>
+              <th style="width:19%">후킹 첫 줄</th><th style="width:15%">가격·혜택</th><th style="width:13%">댓글/DM 유도</th><th style="width:11%">대표</th>
+            </tr></thead>
+            <tbody>
+              <tr class="hl">
+                <td class="first" data-l="계정"><b>@sani_and_haeng</b><br><span style="color:var(--muted);font-size:11px">사니엘블랑 · 24.5만</span></td>
+                <td data-l="메인 소구"><b>중안부 길이 = 숏안부</b></td>
+                <td data-l="보조">15분 방치형·핸즈프리 / 내돈내산 / 완판·프리오더</td>
+                <td class="q" data-l="후킹">"중안부정병말기에서…숏안부가 되💗"</td>
+                <td data-l="가격">218,000→<b>93,000(57%)</b>, 선착순 20명 어성초 필리프 풋패치(84,000원 상당)</td>
+                <td data-l="유도">댓글 [숏안부]→링크 DM / [❤️] 추첨 / 구매완료 인증</td>
+                <td data-l="대표"><a href="https://www.instagram.com/p/DeByS1SyCNH/" target="_blank" rel="noopener"><img class="ttn" src="thumbs/DeByS1SyCNH.jpg" loading="lazy" decoding="async" alt="">10/3 ↗</a></td>
+              </tr>
+              <tr>
+                <td class="first" data-l="계정"><b>@yoon__bling</b><br><span style="color:var(--muted);font-size:11px">윤블링 · 23.9만</span></td>
+                <td data-l="메인 소구"><b>길어진 중안부 + 무너진 턱선</b></td>
+                <td data-l="보조">인체적용시험 수치 / 귀에 거는 착용 / 두 손 자유</td>
+                <td class="q" data-l="후킹">"#오픈완료 … 길어 보이는 중안부부터 무너진 턱선, 이중턱까지!!!"</td>
+                <td data-l="가격">218,000→<b>93,000</b>, 선착순 20명 풋패치</td>
+                <td data-l="유도">Q&amp;A 캐러셀("칼답갈께여") / 체험단 댓글 이벤트</td>
+                <td data-l="대표"><a href="https://www.instagram.com/p/DhCDmHSGTWN/" target="_blank" rel="noopener"><img class="ttn" src="thumbs/DhCDmHSGTWN.jpg" loading="lazy" decoding="async" alt="">12/17 ↗</a></td>
+              </tr>
+              <tr>
+                <td class="first" data-l="계정"><b>@vividyooni_</b><br><span style="color:var(--muted);font-size:11px">비비드유니 · 29.6만</span></td>
+                <td data-l="메인 소구"><b>나이 들수록 길고 넓어 보이는 얼굴</b> + 중안부 체크리스트</td>
+                <td data-l="보조">3WAY(중안부/사각턱/이중턱) / 좌우 동시 / 4모드 5단계</td>
+                <td class="q" data-l="후킹">"살찐 것도 아닌데 나이 들수록 왜 얼굴이 길고 넓어 보일까요?"</td>
+                <td data-l="가격">218,000→<b>93,000</b>, 선착순 15명 여성초 릴리프 풋패치(36,000원 상당)</td>
+                <td data-l="유도">게시 후 사용법 캐러셀로 Q&amp;A 흡수</td>
+                <td data-l="대표"><a href="https://www.instagram.com/p/DgoDw31k3ba/" target="_blank" rel="noopener"><img class="ttn" src="thumbs/DgoDw31k3ba.jpg" loading="lazy" decoding="async" alt="">12/7 ↗</a></td>
+              </tr>
+              <tr>
+                <td class="first" data-l="계정"><b>@by_ladymimi</b><br><span style="color:var(--muted);font-size:11px">레이디미미 · 13.1만</span></td>
+                <td data-l="메인 소구"><b>15분 퀵 거상</b></td>
+                <td data-l="보조">코페르 딥프팅 앰플 병행 / 2+2·3+3 / 후기 선물</td>
+                <td class="q" data-l="후킹">"한 번 해주고, 공구 열리면 사줄게 하고 안 사주는 중에 ㅋㅋ 엠프터한지 2일차 4일차 때 감탄하는 순간"</td>
+                <td data-l="가격"><b>93,000원</b> + 코페르 앰플 동시 소구</td>
+                <td data-l="유도">댓글 정답 이벤트 / 후기 선물 / DM</td>
+                <td data-l="대표"><a href="https://www.instagram.com/p/DgPwnsCpaQN/" target="_blank" rel="noopener"><img class="ttn" src="thumbs/DgPwnsCpaQN.jpg" loading="lazy" decoding="async" alt="">11/27 ↗</a></td>
+              </tr>
+              <tr>
+                <td class="first" data-l="계정"><b>@jj.pearl</b><br><span style="color:var(--muted);font-size:11px">예레브 · 8.4만</span></td>
+                <td data-l="메인 소구"><b>9만원대 갓성비(3가지 관리)</b></td>
+                <td data-l="보조">롱안부/팔자 고민 / 시술·타 기기 대체 / 전공자 신뢰</td>
+                <td class="q" data-l="후킹">"솔직히 9만원대에 3가지 관리가🔥 갓성비 아닌가요 ㅠㅠ 그냥 시중의 EMS 아니고"</td>
+                <td data-l="가격"><b>93,000원</b> (자사몰 yereve.com)</td>
+                <td data-l="유도">마감 전 Q&amp;A 캐러셀("시술·성형 시 사용 전 체크")</td>
+                <td data-l="대표"><a href="https://www.instagram.com/p/DgcpX1FkXhi/" target="_blank" rel="noopener"><img class="ttn" src="thumbs/DgcpX1FkXhi.jpg" loading="lazy" decoding="async" alt="">12/2 ↗</a></td>
+              </tr>
+              <tr>
+                <td class="first" data-l="계정"><b>@plie_maden</b><br><span style="color:var(--muted);font-size:11px">플리에 · 23.8만</span></td>
+                <td data-l="메인 소구"><b>셀프 거상(집에서 15분)</b></td>
+                <td data-l="보조">사각턱·이중턱 3WAY / "괄사 말고 EMS" / 품절 임박</td>
+                <td class="q" data-l="후킹">"엠프터 주문 폭주🔥 아무래도 오늘 중으로 품절될 것 같아요…"</td>
+                <td data-l="가격"><b>93,000원</b>, 다음 오픈 미정 프레임</td>
+                <td data-l="유도">댓글 질문 폭주 유도(성분·순서·효과)</td>
+                <td data-l="대표"><a href="https://www.instagram.com/p/DgeuzDBBUXS/" target="_blank" rel="noopener"><img class="ttn" src="thumbs/DgeuzDBBUXS.jpg" loading="lazy" decoding="async" alt="">12/3 ↗</a></td>
+              </tr>
+              <tr>
+                <td class="first" data-l="계정"><b>@derful_yuri</b><br><span style="color:var(--muted);font-size:11px">w라벨(최유리) · 12.5만</span></td>
+                <td data-l="메인 소구"><b>중안부 긴 사람의 셀프 진단</b></td>
+                <td data-l="보조">고가 디바이스·시술 대체 / 2023년부터 쓴 브랜드 신뢰</td>
+                <td class="q" data-l="후킹">"중안부 길기로는 둘째가라면 서러운 저예요!"</td>
+                <td data-l="가격"><b>93,000원</b> (10/19~22 라운드)</td>
+                <td data-l="유도">컨설팅 후기 형식으로 신뢰 구축</td>
+                <td data-l="대표"><a href="https://www.instagram.com/p/DesvsvjB7cZ/" target="_blank" rel="noopener"><img class="ttn" src="thumbs/DesvsvjB7cZ.jpg" loading="lazy" decoding="async" alt="">10/20 ↗</a></td>
+              </tr>
+              <tr>
+                <td class="first" data-l="계정"><b>@mandeogii</b><br><span style="color:var(--muted);font-size:11px">만더기 · 약 1만</span></td>
+                <td data-l="메인 소구"><b>18차 완판 + 중안부 스트레스</b></td>
+                <td data-l="보조">전원 할인링크 DM / 본품 증정</td>
+                <td class="q" data-l="후킹">"본품 증정 이벤트까지 ‼️ 나만큼 중안부로 스트레스 받는다?"</td>
+                <td data-l="가격">공구 아님 — <b>에슬 공식몰 제휴 링크</b></td>
+                <td data-l="유도">댓글 "디바이스"→전원 비밀 할인링크 DM / 팔로워 1명 본품</td>
+                <td data-l="대표"><a href="https://www.instagram.com/p/DgA2EJbgIAM/" target="_blank" rel="noopener"><img class="ttn" src="thumbs/DgA2EJbgIAM.jpg" loading="lazy" decoding="async" alt="">11/22 ↗</a></td>
+              </tr>
+              <tr>
+                <td class="first" data-l="계정"><b>@shortbutstunning</b><br><span style="color:var(--muted);font-size:11px">Han yeonah · –</span></td>
+                <td data-l="메인 소구"><b>44세 페이스라인·얼굴 PT</b></td>
+                <td data-l="보조">다운타임 없음 / 비대칭 교정 / 피부과 대체</td>
+                <td class="q" data-l="후킹">"10시부터 엠프터 시작이에요 57%할인…"</td>
+                <td data-l="가격"><b>57%</b>, 선착순 30명 브라이트닝 미백크림(기미크림) 증정</td>
+                <td data-l="유도">미백크림 재공구 요청을 댓글로 유도</td>
+                <td data-l="대표"><a href="https://www.instagram.com/p/DcZyiN6kwXg/" target="_blank" rel="noopener"><img class="ttn" src="thumbs/DcZyiN6kwXg.jpg" loading="lazy" decoding="async" alt="">8/24 ↗</a></td>
+              </tr>
+              <tr>
+                <td class="first" data-l="계정"><b>@minsshop_official</b><br><span style="color:var(--muted);font-size:11px">민스샵(업체) · –</span></td>
+                <td data-l="메인 소구">업체 직접 판매 — <b>7/23 첫 프로모션</b></td>
+                <td data-l="보조">–</td>
+                <td class="q" data-l="후킹">"민스샵에서 첫 프로모션 오픈했어요! 궁금한 점은 언제든 문의"</td>
+                <td data-l="가격">–</td>
+                <td data-l="유도">문의 유도(댓글 8)</td>
+                <td data-l="대표"><a href="https://www.instagram.com/p/DbITW9IgRzH/" target="_blank" rel="noopener"><img class="ttn" src="thumbs/DbITW9IgRzH.jpg" loading="lazy" decoding="async" alt="">7/23 ↗</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="note" style="margin-top:8px">보고서는 "확인 11곳"으로 집계했고, 이름이 오른 계정은 이 표의 10곳입니다. 작성자 미확인 8건은 아래 아카이브에 '작성자 미확인'으로 넣었습니다.</p>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><span class="no">02</span><h2>릴스·캐러셀 상세 아카이브</h2><span class="tagx">53건</span></div>
+      <div class="rule"></div>
+
+      <div class="filters">
+        <div class="seg" id="fmtSeg" role="group" aria-label="형식 필터">
+          <button aria-pressed="true" data-f="all">전체<span class="ct" id="ctAll">53</span></button>
+          <button aria-pressed="false" data-f="릴스">릴스만<span class="ct" id="ctReel">0</span></button>
+          <button aria-pressed="false" data-f="캐러셀">캐러셀만<span class="ct" id="ctCar">0</span></button>
+        </div>
+        <div class="search" id="searchBox">
+          <span class="ic" aria-hidden="true">⌕</span>
+          <input id="q" type="search" placeholder="계정·후킹·본문 검색 (예: 중안부, 풋패치)" autocomplete="off" aria-label="게시물 검색">
+          <button class="clr" id="clr" type="button">지우기</button>
+        </div>
+        <div class="chips" id="acctChips"></div>
+        <p class="fnote">릴스 25 + 캐러셀 19 + 형식 미확인 9(작성자 미확인 8 · 민스샵 1) = 53건. 형식 미확인 건은 ‘전체’에서만 보입니다.</p>
+        <div class="fcount" id="fcount"><b>53</b>건 표시 중</div>
+      </div>
+
+      <div class="posts" id="posts">
+<article class="post" data-id="sani1"><div class="ph"><span class="ac">사니엘블랑</span><span style="font-size:11px;color:var(--faint)">@sani_and_haeng</span><span class="fmt r">릴스</span><span class="rd-tag">1차</span><span class="dt">10/03 18:55</span></div><div class="mbody"><button class="thb" type="button" data-lb="DeByS1SyCNH" aria-label="사니엘블랑 10/03 게시물 표지 크게 보기"><img src="thumbs/DeByS1SyCNH.jpg" loading="lazy" decoding="async" alt="사니엘블랑 10/03 게시물 표지"></button><div class="body"><div class="hook">중안부정병말기에서…숏안부가 되💗</div><dl><div><dt>본문·구성</dt><dd>협찬·광고·선물 아니고 내돈내산 — 2026.5.27 내 카드로 결제하고 쓰던 고능템 / 오늘도 중력에 져버린 내 얼굴 끌어올려봅니다</dd></div><div><dt>댓글·DM</dt><dd>댓글에 [숏안부] 남기면 미리 링크 DM · 월요일 오전 11시 오픈</dd></div></dl></div></div><div class="mts"><span>좋아요<b>429</b></span><span>댓글<b>2,915</b></span><span>리포스트<b>14</b></span><span>공유<b>425</b></span></div><div class="ft"><a href="https://www.instagram.com/p/DeByS1SyCNH/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DeByS1SyCNH</span></div></article>
+<article class="post" data-id="sani2"><div class="ph"><span class="ac">사니엘블랑</span><span style="font-size:11px;color:var(--faint)">@sani_and_haeng</span><span class="fmt r">릴스</span><span class="rd-tag">1차</span><span class="dt">10/04 12:47</span></div><div class="mbody"><button class="thb" type="button" data-lb="DeDs-HRS5pT" aria-label="사니엘블랑 10/04 게시물 표지 크게 보기"><img src="thumbs/DeDs-HRS5pT.jpg" loading="lazy" decoding="async" alt="사니엘블랑 10/04 게시물 표지"></button><div class="body"><div class="hook">오픈 전 이벤트 + &#x27;동안 비율 1:1:0.8~0.9&#x27;</div><dl><div><dt>본문·구성</dt><dd>어제 올린 릴스 1개로 팔로워 1,500명↑ / 한정수량</dd></div><div><dt>댓글·DM</dt><dd>댓글에 [❤️] 하트만 → 추첨 증정</dd></div></dl></div></div><div class="mts"><span>좋아요<b>847</b></span><span>댓글<b>1,959</b></span><span>리포스트<b>22</b></span><span>공유<b>424</b></span></div><div class="ft"><a href="https://www.instagram.com/p/DeDs-HRS5pT/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DeDs-HRS5pT</span></div></article>
+<article class="post" data-id="sani3"><div class="ph"><span class="ac">사니엘블랑</span><span style="font-size:11px;color:var(--faint)">@sani_and_haeng</span><span class="fmt r">릴스</span><span class="rd-tag">1차</span><span class="dt">10/04 15:47</span></div><div class="mbody"><button class="thb" type="button" data-lb="DeEBlYXyOx9" aria-label="사니엘블랑 10/04 게시물 표지 크게 보기"><img src="thumbs/DeEBlYXyOx9.jpg" loading="lazy" decoding="async" alt="사니엘블랑 10/04 게시물 표지"></button><div class="body"><div class="hook">인중축소·거상은 못 하겠다(흉터 후기)</div><dl><div><dt>본문·구성</dt><dd>괄사·경락·안면운동기구 다 해봤는데 / 손으로 잡고 문지르거나 굴릴 필요 없이 쓰기만 하면 됨</dd></div><div><dt>댓글·DM</dt><dd>–</dd></div></dl></div></div><div class="mts"><span>좋아요<b>656</b></span><span>댓글<b>643</b></span><span>리포스트<b>21</b></span><span>공유<b>663</b></span></div><div class="ft"><a href="https://www.instagram.com/p/DeEBlYXyOx9/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DeEBlYXyOx9</span></div></article>
+<article class="post" data-id="sani4"><div class="ph"><span class="ac">사니엘블랑</span><span style="font-size:11px;color:var(--faint)">@sani_and_haeng</span><span class="fmt c">캐러셀</span><span class="rd-tag">1차</span><span class="dt">10/05 11:01</span></div><div class="mbody"><button class="thb" type="button" data-lb="DeGFs_3ElIw" aria-label="사니엘블랑 10/05 게시물 표지 크게 보기"><img src="thumbs/DeGFs_3ElIw.jpg" loading="lazy" decoding="async" alt="사니엘블랑 10/05 게시물 표지"></button><div class="body"><div class="hook">1차 OPEN — 스펙·가격·증정 전부</div><dl><div><dt>본문·구성</dt><dd>218,000→93,000 / 선착순 20명 어성초 필리프 풋패치(84,000원 상당) / KC 인증·기내 반입·배터리까지 스펙 전부</dd></div><div><dt>댓글·DM</dt><dd>–</dd></div></dl></div></div><div class="mts"><span>좋아요<b>281</b></span><span>댓글<b>103</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="ft"><a href="https://www.instagram.com/p/DeGFs_3ElIw/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DeGFs_3ElIw</span></div></article>
+<article class="post" data-id="sani5"><div class="ph"><span class="ac">사니엘블랑</span><span style="font-size:11px;color:var(--faint)">@sani_and_haeng</span><span class="fmt r">릴스</span><span class="rd-tag">1차</span><span class="dt">10/06 20:38</span></div><div class="mbody"><button class="thb" type="button" data-lb="DeJsiQ7yDN_" aria-label="사니엘블랑 10/06 게시물 표지 크게 보기"><img src="thumbs/DeJsiQ7yDN_.jpg" loading="lazy" decoding="async" alt="사니엘블랑 10/06 게시물 표지"></button><div class="body"><div class="hook">댓글에 ⚡️만</div><dl><div><dt>본문·구성</dt><dd>적립금 10만원, 2만원씩 5분</dd></div><div><dt>댓글·DM</dt><dd>댓글 이벤트(⚡️)</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="ft"><a href="https://www.instagram.com/p/DeJsiQ7yDN_/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DeJsiQ7yDN_</span></div></article>
+<article class="post" data-id="sani6"><div class="ph"><span class="ac">사니엘블랑</span><span style="font-size:11px;color:var(--faint)">@sani_and_haeng</span><span class="fmt c">캐러셀</span><span class="rd-tag">1차</span><span class="dt">10/07 10:35</span></div><div class="mbody"><button class="thb" type="button" data-lb="DeLMUl_Espz" aria-label="사니엘블랑 10/07 게시물 표지 크게 보기"><img src="thumbs/DeLMUl_Espz.jpg" loading="lazy" decoding="async" alt="사니엘블랑 10/07 게시물 표지"></button><div class="body"><div class="hook">사용법 총정리 — 모드별·자주 쓰는 단계·조작법·주의사항</div><dl><div><dt>본문·구성</dt><dd>&#x27;판매매출 2억&#x27; / &#x27;프리오더 오늘 밤 마감&#x27;</dd></div><div><dt>댓글·DM</dt><dd>Q&amp;A 허브 역할(댓글 74)</dd></div></dl></div></div><div class="mts"><span>좋아요<b>465</b></span><span>댓글<b>74</b></span><span>리포스트<b>30</b></span><span>공유<b class="zw">–</b></span></div><div class="ft"><a href="https://www.instagram.com/p/DeLMUl_Espz/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DeLMUl_Espz</span></div></article>
+<article class="post" data-id="sani7"><div class="ph"><span class="ac">사니엘블랑</span><span style="font-size:11px;color:var(--faint)">@sani_and_haeng</span><span class="fmt c">캐러셀</span><span class="rd-tag">1차</span><span class="dt">10/10 20:57</span></div><div class="mbody"><button class="thb" type="button" data-lb="DeUB3I-kjTr" aria-label="사니엘블랑 10/10 게시물 표지 크게 보기"><img src="thumbs/DeUB3I-kjTr.jpg" loading="lazy" decoding="async" alt="사니엘블랑 10/10 게시물 표지"></button><div class="body"><div class="hook">엠프터 구매하신 분들! 후기 이벤트 선물 준비</div><dl><div><dt>본문·구성</dt><dd>구매자 대상 후기 이벤트 — 2차·재구매 명분</dd></div><div><dt>댓글·DM</dt><dd>후기 이벤트</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="ft"><a href="https://www.instagram.com/p/DeUB3I-kjTr/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DeUB3I-kjTr</span></div></article>
+<article class="post" data-id="sani8"><div class="ph"><span class="ac">사니엘블랑</span><span style="font-size:11px;color:var(--faint)">@sani_and_haeng</span><span class="fmt r">릴스</span><span class="rd-tag">2차</span><span class="dt">11/15 09:09</span></div><div class="mbody"><button class="thb" type="button" data-lb="DfvdbKKSLlN" aria-label="사니엘블랑 11/15 게시물 표지 크게 보기"><img src="thumbs/DfvdbKKSLlN.jpg" loading="lazy" decoding="async" alt="사니엘블랑 11/15 게시물 표지"></button><div class="body"><div class="hook">120만뷰·공유 1만·저장 8천 터진 중안부기기</div><dl><div><dt>본문·구성</dt><dd>반반테스트 / 1차 오픈 성과를 사회적 증거로 재활용</dd></div><div><dt>댓글·DM</dt><dd>–</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="ft"><a href="https://www.instagram.com/p/DfvdbKKSLlN/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DfvdbKKSLlN</span></div></article>
+<article class="post" data-id="sani9"><div class="ph"><span class="ac">사니엘블랑</span><span style="font-size:11px;color:var(--faint)">@sani_and_haeng</span><span class="fmt r">릴스</span><span class="rd-tag">2차</span><span class="dt">11/16 07:52</span></div><div class="mbody"><button class="thb" type="button" data-lb="Dfx5cleyiz9" aria-label="사니엘블랑 11/16 게시물 표지 크게 보기"><img src="thumbs/Dfx5cleyiz9.jpg" loading="lazy" decoding="async" alt="사니엘블랑 11/16 게시물 표지"></button><div class="body"><div class="hook">(모닝EVENT) 중안부 고민이신분들 손🙋🏻‍♀️</div><dl><div><dt>본문·구성</dt><dd>팔로우 필수‼️ / 오전 트래픽 확보용 모닝 이벤트</dd></div><div><dt>댓글·DM</dt><dd>댓글에 [❤️] 하트만</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="ft"><a href="https://www.instagram.com/p/Dfx5cleyiz9/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/Dfx5cleyiz9</span></div></article>
+<article class="post" data-id="sani10"><div class="ph"><span class="ac">사니엘블랑</span><span style="font-size:11px;color:var(--faint)">@sani_and_haeng</span><span class="fmt c">캐러셀</span><span class="rd-tag">2차</span><span class="dt">11/16 10:59</span></div><div class="mbody"><button class="thb" type="button" data-lb="DfyO2xyElY5" aria-label="사니엘블랑 11/16 게시물 표지 크게 보기"><img src="thumbs/DfyO2xyElY5.jpg" loading="lazy" decoding="async" alt="사니엘블랑 11/16 게시물 표지"></button><div class="body"><div class="hook">재고 완판에 이어 프리오더까지 받았던 중안부 줄이는 치트키</div><dl><div><dt>본문·구성</dt><dd>2차 OPEN / 선착순 20명 승모근패치</dd></div><div><dt>댓글·DM</dt><dd>댓글이 &#x27;구매완료❤️&#x27; 인증판으로 바뀜(49개 중 대부분)</dd></div></dl></div></div><div class="mts"><span>좋아요<b>230</b></span><span>댓글<b>49</b></span><span>리포스트<b>7</b></span><span>공유<b class="zw">–</b></span></div><div class="ft"><a href="https://www.instagram.com/p/DfyO2xyElY5/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DfyO2xyElY5</span></div></article>
+<article class="post" data-id="sani11"><div class="ph"><span class="ac">사니엘블랑</span><span style="font-size:11px;color:var(--faint)">@sani_and_haeng</span><span class="fmt c">캐러셀</span><span class="rd-tag">2차</span><span class="dt">11/16 11:20</span></div><div class="mbody"><button class="thb" type="button" data-lb="DfyRO6zkr01" aria-label="사니엘블랑 11/16 게시물 표지 크게 보기"><img src="thumbs/DfyRO6zkr01.jpg" loading="lazy" decoding="async" alt="사니엘블랑 11/16 게시물 표지"></button><div class="body"><div class="hook">1차 사용법 캐러셀 재활용</div><dl><div><dt>본문·구성</dt><dd>같은 문구·같은 구성 그대로 재업로드 — 제작비 0</dd></div><div><dt>댓글·DM</dt><dd>–</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="ft"><a href="https://www.instagram.com/p/DfyRO6zkr01/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DfyRO6zkr01</span></div></article>
+<article class="post" data-id="sani12"><div class="ph"><span class="ac">사니엘블랑</span><span style="font-size:11px;color:var(--faint)">@sani_and_haeng</span><span class="fmt r">릴스</span><span class="rd-tag">2차</span><span class="dt">11/16 18:33</span></div><div class="mbody"><button class="thb" type="button" data-lb="DfzCwbnycpm" aria-label="사니엘블랑 11/16 게시물 표지 크게 보기"><img src="thumbs/DfzCwbnycpm.jpg" loading="lazy" decoding="async" alt="사니엘블랑 11/16 게시물 표지"></button><div class="body"><div class="hook">언니와 이모를 결정하는 건…중안부 길이가 아닐까</div><dl><div><dt>본문·구성</dt><dd>저녁 트래픽용 감성 릴스</dd></div><div><dt>댓글·DM</dt><dd>–</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="ft"><a href="https://www.instagram.com/p/DfzCwbnycpm/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DfzCwbnycpm</span></div></article>
+<article class="post" data-id="yoon1"><div class="ph"><span class="ac">윤블링</span><span style="font-size:11px;color:var(--faint)">@yoon__bling</span><span class="fmt r">릴스</span><span class="rd-tag">1차</span><span class="dt">11/11 11:01</span></div><div class="mbody"><button class="thb" type="button" data-lb="DflXDXTBN52" aria-label="윤블링 11/11 게시물 표지 크게 보기"><img src="thumbs/DflXDXTBN52.jpg" loading="lazy" decoding="async" alt="윤블링 11/11 게시물 표지"></button><div class="body"><div class="hook">에슬 EMS 마스크 체험단 당첨자 발표</div><dl><div><dt>본문·구성</dt><dd>공구 전 워밍업 — 체험단으로 후기 미리 확보</dd></div><div><dt>댓글·DM</dt><dd>–</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="ft"><a href="https://www.instagram.com/p/DflXDXTBN52/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DflXDXTBN52</span></div></article>
+<article class="post" data-id="yoon2"><div class="ph"><span class="ac">윤블링</span><span style="font-size:11px;color:var(--faint)">@yoon__bling</span><span class="fmt r">릴스</span><span class="rd-tag">1차</span><span class="dt">11/12 11:50</span></div><div class="mbody"><button class="thb" type="button" data-lb="DfoBhOVhH5w" aria-label="윤블링 11/12 게시물 표지 크게 보기"><img src="thumbs/DfoBhOVhH5w.jpg" loading="lazy" decoding="async" alt="윤블링 11/12 게시물 표지"></button><div class="body"><div class="hook">마스크 벗을 때마다 얼굴 잘못되는 줄… 얼굴 반이 날라가요</div><dl><div><dt>본문·구성</dt><dd>착용 직후 변화를 보여주는 반응형 릴스</dd></div><div><dt>댓글·DM</dt><dd>–</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="ft"><a href="https://www.instagram.com/p/DfoBhOVhH5w/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DfoBhOVhH5w</span></div></article>
+<article class="post" data-id="yoon3"><div class="ph"><span class="ac">윤블링</span><span style="font-size:11px;color:var(--faint)">@yoon__bling</span><span class="fmt c">캐러셀</span><span class="rd-tag">1차</span><span class="dt">11/12 14:00</span></div><div class="mbody"><button class="thb" type="button" data-lb="DfoQYqnGehS" aria-label="윤블링 11/12 게시물 표지 크게 보기"><img src="thumbs/DfoQYqnGehS.jpg" loading="lazy" decoding="async" alt="윤블링 11/12 게시물 표지"></button><div class="body"><div class="hook">김스방이 얼굴에 살도 많고 붓기도 많고… 울쎄라해도 그렇게 좋은 편이라 리프팅 시술 많이 해봤다</div><dl><div><dt>본문·구성</dt><dd>시술 경험담으로 신뢰 + 시술 대체 소구</dd></div><div><dt>댓글·DM</dt><dd>–</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="ft"><a href="https://www.instagram.com/p/DfoQYqnGehS/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DfoQYqnGehS</span></div></article>
+<article class="post" data-id="yoon4"><div class="ph"><span class="ac">윤블링</span><span style="font-size:11px;color:var(--faint)">@yoon__bling</span><span class="fmt c">캐러셀</span><span class="rd-tag">1차</span><span class="dt">11/13 14:00</span></div><div class="mbody"><button class="thb" type="button" data-lb="Dfq1HfwGUVk" aria-label="윤블링 11/13 게시물 표지 크게 보기"><img src="thumbs/Dfq1HfwGUVk.jpg" loading="lazy" decoding="async" alt="윤블링 11/13 게시물 표지"></button><div class="body"><div class="hook">EMS 마스크 사용법 총정리 — 얼굴에 착용만 하면 알아서</div><dl><div><dt>본문·구성</dt><dd>사용법 캐러셀(2차에 재활용되는 자산)</dd></div><div><dt>댓글·DM</dt><dd>–</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="ft"><a href="https://www.instagram.com/p/Dfq1HfwGUVk/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/Dfq1HfwGUVk</span></div></article>
+<article class="post" data-id="yoon5"><div class="ph"><span class="ac">윤블링</span><span style="font-size:11px;color:var(--faint)">@yoon__bling</span><span class="fmt c">캐러셀</span><span class="rd-tag">1차</span><span class="dt">11/15 21:00</span></div><div class="mbody"><button class="thb" type="button" data-lb="Dfwu02VGRKR" aria-label="윤블링 11/15 게시물 표지 크게 보기"><img src="thumbs/Dfwu02VGRKR.jpg" loading="lazy" decoding="async" alt="윤블링 11/15 게시물 표지"></button><div class="body"><div class="hook">🚨 곧 마감 🚨 이 가격에 이 정도면 하나쯤 쟁여둘 만</div><dl><div><dt>본문·구성</dt><dd>1차 마감 임박 카피 — 이 게시물 기준 1차는 11/16 이전 마감으로 보임(추정)</dd></div><div><dt>댓글·DM</dt><dd>–</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="ft"><a href="https://www.instagram.com/p/Dfwu02VGRKR/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/Dfwu02VGRKR</span></div></article>
+<article class="post" data-id="yoon6"><div class="ph"><span class="ac">윤블링</span><span style="font-size:11px;color:var(--faint)">@yoon__bling</span><span class="fmt r">릴스</span><span class="rd-tag">2차</span><span class="dt">12/14 18:10</span></div><div class="mbody"><button class="thb" type="button" data-lb="Dg7GdmsBRfV" aria-label="윤블링 12/14 게시물 표지 크게 보기"><img src="thumbs/Dg7GdmsBRfV.jpg" loading="lazy" decoding="async" alt="윤블링 12/14 게시물 표지"></button><div class="body"><div class="hook">2차 체험단 당첨자 2명 발표</div><dl><div><dt>본문·구성</dt><dd>2차 오픈 전 워밍업</dd></div><div><dt>댓글·DM</dt><dd>–</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="ft"><a href="https://www.instagram.com/p/Dg7GdmsBRfV/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/Dg7GdmsBRfV</span></div></article>
+<article class="post" data-id="yoon7"><div class="ph"><span class="ac">윤블링</span><span style="font-size:11px;color:var(--faint)">@yoon__bling</span><span class="fmt r">릴스</span><span class="rd-tag">2차</span><span class="dt">12/15 18:12</span></div><div class="mbody"><button class="thb" type="button" data-lb="Dg9rbDShw2T" aria-label="윤블링 12/15 게시물 표지 크게 보기"><img src="thumbs/Dg9rbDShw2T.jpg" loading="lazy" decoding="async" alt="윤블링 12/15 게시물 표지"></button><div class="body"><div class="hook">집에서 딱 15분, 손 하나 안 대고 중안부부터 턱선까지 쫙- 끌올</div><dl><div><dt>본문·구성</dt><dd>&#x27;벗고 나면 얼굴이 진짜 가벼워져요&#x27; — 15분·핸즈프리 소구</dd></div><div><dt>댓글·DM</dt><dd>–</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="ft"><a href="https://www.instagram.com/p/Dg9rbDShw2T/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/Dg9rbDShw2T</span></div></article>
+<article class="post" data-id="yoon8"><div class="ph"><span class="ac">윤블링</span><span style="font-size:11px;color:var(--faint)">@yoon__bling</span><span class="fmt r">릴스</span><span class="rd-tag">2차</span><span class="dt">12/15</span></div><div class="mbody"><button class="thb" type="button" data-lb="Dg8515chsEH" aria-label="윤블링 12/15 게시물 표지 크게 보기"><img src="thumbs/Dg8515chsEH.jpg" loading="lazy" decoding="async" alt="윤블링 12/15 게시물 표지"></button><div class="body"><div class="hook">손이 너무 자유로우니까 마스크 차고 있는 것도 까먹는 거 있죠?</div><dl><div><dt>본문·구성</dt><dd>핸즈프리 장면 실증</dd></div><div><dt>댓글·DM</dt><dd>–</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="ft"><a href="https://www.instagram.com/p/Dg8515chsEH/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/Dg8515chsEH</span></div></article>
+<article class="post" data-id="yoon9"><div class="ph"><span class="ac">윤블링</span><span style="font-size:11px;color:var(--faint)">@yoon__bling</span><span class="fmt c">캐러셀</span><span class="rd-tag">2차</span><span class="dt">12/16 14:00</span></div><div class="mbody"><button class="thb" type="button" data-lb="Dg_zahomdgU" aria-label="윤블링 12/16 게시물 표지 크게 보기"><img src="thumbs/Dg_zahomdgU.jpg" loading="lazy" decoding="async" alt="윤블링 12/16 게시물 표지"></button><div class="body"><div class="hook">블링님들 더 궁금한 거 있나요? 칼답갈께여 #ems마스크 #에슬</div><dl><div><dt>본문·구성</dt><dd>D-1 Q&amp;A 캐러셀 — 질문을 미리 받아 문의 흡수</dd></div><div><dt>댓글·DM</dt><dd>댓글 Q&amp;A 유도</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="ft"><a href="https://www.instagram.com/p/Dg_zahomdgU/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/Dg_zahomdgU</span></div></article>
+<article class="post" data-id="yoon10"><div class="ph"><span class="ac">윤블링</span><span style="font-size:11px;color:var(--faint)">@yoon__bling</span><span class="fmt c">캐러셀</span><span class="rd-tag">2차</span><span class="dt">12/16 22:20</span></div><div class="mbody"><button class="thb" type="button" data-lb="DhAspsxmUZo" aria-label="윤블링 12/16 게시물 표지 크게 보기"><img src="thumbs/DhAspsxmUZo.jpg" loading="lazy" decoding="async" alt="윤블링 12/16 게시물 표지"></button><div class="body"><div class="hook">D-1 예열 이미지</div><dl><div><dt>본문·구성</dt><dd>오픈 전날 밤 예열</dd></div><div><dt>댓글·DM</dt><dd>–</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="ft"><a href="https://www.instagram.com/p/DhAspsxmUZo/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DhAspsxmUZo</span></div></article>
+<article class="post" data-id="yoon11"><div class="ph"><span class="ac">윤블링</span><span style="font-size:11px;color:var(--faint)">@yoon__bling</span><span class="fmt c">캐러셀</span><span class="rd-tag">2차</span><span class="dt">12/17 11:00</span></div><div class="mbody"><button class="thb" type="button" data-lb="DhCDmHSGTWN" aria-label="윤블링 12/17 게시물 표지 크게 보기"><img src="thumbs/DhCDmHSGTWN.jpg" loading="lazy" decoding="async" alt="윤블링 12/17 게시물 표지"></button><div class="body"><div class="hook">#오픈완료 … 길어 보이는 중안부부터 무너진 턱선, 이중턱까지!!!</div><dl><div><dt>본문·구성</dt><dd>인체적용시험 2주 결과: 턱 피부 탄력 103.57% · 늘어진 피부 103.45% · 이중턱 103.64% · 저자극 0.00 / 4모드 5단계 / 218,000→93,000</dd></div><div><dt>댓글·DM</dt><dd>선착순 20명 풋패치</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="xn">오늘 11:00 오픈 — 반응 수치는 오픈 직후라 아직 확인 전</div><div class="ft"><a href="https://www.instagram.com/p/DhCDmHSGTWN/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DhCDmHSGTWN</span></div></article>
+<article class="post" data-id="vivid1"><div class="ph"><span class="ac">비비드유니</span><span style="font-size:11px;color:var(--faint)">@vividyooni_</span><span class="fmt c">캐러셀</span><span class="dt">12/07 08:41</span></div><div class="mbody"><button class="thb" type="button" data-lb="DgoDw31k3ba" aria-label="비비드유니 12/07 게시물 표지 크게 보기"><img src="thumbs/DgoDw31k3ba.jpg" loading="lazy" decoding="async" alt="비비드유니 12/07 게시물 표지"></button><div class="body"><div class="hook">살찐 것도 아닌데 나이 들수록 왜 얼굴이 길고 넓어 보일까요? 특히 중안부!</div><dl><div><dt>본문·구성</dt><dd>내 중안부 5가지 체크리스트 ①EMS+미세전류 ②3WAY ③좌우 동시 ④4모드 5단계 ⑤손 안 쓰고 15분 / &#x27;잠시 후 오전 10시 OPEN&#x27;</dd></div><div><dt>댓글·DM</dt><dd>게시 후 사용법 캐러셀로 Q&amp;A 흡수</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b>37</b></span><span>리포스트<b>1</b></span><span>공유<b class="zw">–</b></span></div><div class="xn">좋아요 비공개 계정</div><div class="ft"><a href="https://www.instagram.com/p/DgoDw31k3ba/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DgoDw31k3ba</span></div></article>
+<article class="post" data-id="vivid2"><div class="ph"><span class="ac">비비드유니</span><span style="font-size:11px;color:var(--faint)">@vividyooni_</span><span class="fmt r">릴스</span><span class="dt">12/08 12:00</span></div><div class="mbody"><button class="thb" type="button" data-lb="Dgq_TMNE7G8" aria-label="비비드유니 12/08 게시물 표지 크게 보기"><img src="thumbs/Dgq_TMNE7G8.jpg" loading="lazy" decoding="async" alt="비비드유니 12/08 게시물 표지"></button><div class="body"><div class="hook">오늘 엠프터 받으실 공주들 많으실텐데요 사용법 나갑니다💜</div><dl><div><dt>본문·구성</dt><dd>EMS는 전기 자극으로 근육의 수축·이완… (원문 표기는 &#x27;피드/릴스&#x27;)</dd></div><div><dt>댓글·DM</dt><dd>–</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="xn">형식 표기가 &#x27;피드/릴스&#x27;로 혼재 — 릴스로 분류</div><div class="ft"><a href="https://www.instagram.com/p/Dgq_TMNE7G8/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/Dgq_TMNE7G8</span></div></article>
+<article class="post" data-id="mimi1"><div class="ph"><span class="ac">레이디미미</span><span style="font-size:11px;color:var(--faint)">@by_ladymimi</span><span class="fmt r">릴스</span><span class="dt">11/24 23:18</span></div><div class="mbody"><button class="thb" type="button" data-lb="DgIJxNvvS-D" aria-label="레이디미미 11/24 게시물 표지 크게 보기"><img src="thumbs/DgIJxNvvS-D.jpg" loading="lazy" decoding="async" alt="레이디미미 11/24 게시물 표지"></button><div class="body"><div class="hook">말이 더 필요해 안 필요해… 찐 놀래서</div><dl><div><dt>본문·구성</dt><dd>사용 직후 반응형 릴스</dd></div><div><dt>댓글·DM</dt><dd>–</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="xn">좋아요 비공개 계정</div><div class="ft"><a href="https://www.instagram.com/p/DgIJxNvvS-D/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DgIJxNvvS-D</span></div></article>
+<article class="post" data-id="mimi2"><div class="ph"><span class="ac">레이디미미</span><span style="font-size:11px;color:var(--faint)">@by_ladymimi</span><span class="fmt r">릴스</span><span class="dt">11/26 15:40</span></div><div class="mbody"><button class="thb" type="button" data-lb="DgMe8aHv6yj" aria-label="레이디미미 11/26 게시물 표지 크게 보기"><img src="thumbs/DgMe8aHv6yj.jpg" loading="lazy" decoding="async" alt="레이디미미 11/26 게시물 표지"></button><div class="body"><div class="hook">한 번 해주고, 공구 열리면 사줄게 하고 안 사주는 중에 ㅋㅋ 엠프터한지 2일차 4일차 때 감탄하는 순간</div><dl><div><dt>본문·구성</dt><dd>사용 중 후기형 — 2일차·4일차 감탄 시점을 나눠서</dd></div><div><dt>댓글·DM</dt><dd>–</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="ft"><a href="https://www.instagram.com/p/DgMe8aHv6yj/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DgMe8aHv6yj</span></div></article>
+<article class="post" data-id="mimi3"><div class="ph"><span class="ac">레이디미미</span><span style="font-size:11px;color:var(--faint)">@by_ladymimi</span><span class="fmt r">릴스</span><span class="dt">11/27 22:12</span></div><div class="mbody"><button class="thb" type="button" data-lb="DgPwnsCpaQN" aria-label="레이디미미 11/27 게시물 표지 크게 보기"><img src="thumbs/DgPwnsCpaQN.jpg" loading="lazy" decoding="async" alt="레이디미미 11/27 게시물 표지"></button><div class="body"><div class="hook">15분 거상:엠프터 오늘부터 쓰시는 분 많으시죠 후기 선물 쏩니다아🎁</div><dl><div><dt>본문·구성</dt><dd>후기 선물 이벤트 — 마감 후 다음 회차 명분</dd></div><div><dt>댓글·DM</dt><dd>후기 인증 유도</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="ft"><a href="https://www.instagram.com/p/DgPwnsCpaQN/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DgPwnsCpaQN</span></div></article>
+<article class="post" data-id="mimi4"><div class="ph"><span class="ac">레이디미미</span><span style="font-size:11px;color:var(--faint)">@by_ladymimi</span><span class="fmt c">캐러셀</span><span class="dt">11/25~30</span></div><div class="mbody"><button class="thb" type="button" data-lb="DgL6kzwlExg" aria-label="레이디미미 11/25~30 게시물 표지 크게 보기"><img src="thumbs/DgL6kzwlExg.jpg" loading="lazy" decoding="async" alt="레이디미미 11/25~30 게시물 표지"></button><div class="body"><div class="hook">(캡션 미노출)</div><dl><div><dt>본문·구성</dt><dd>공구 기간 내 슬라이드(가격표·혜택 이미지)</dd></div><div><dt>댓글·DM</dt><dd>–</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="xn">그리드에서 캡션이 노출되지 않아 확정 못 함</div><div class="ft"><a href="https://www.instagram.com/p/DgL6kzwlExg/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DgL6kzwlExg</span></div></article>
+<article class="post" data-id="mimi5"><div class="ph"><span class="ac">레이디미미</span><span style="font-size:11px;color:var(--faint)">@by_ladymimi</span><span class="fmt c">캐러셀</span><span class="dt">11/25~30</span></div><div class="mbody"><button class="thb" type="button" data-lb="DgPERIFlLMz" aria-label="레이디미미 11/25~30 게시물 표지 크게 보기"><img src="thumbs/DgPERIFlLMz.jpg" loading="lazy" decoding="async" alt="레이디미미 11/25~30 게시물 표지"></button><div class="body"><div class="hook">(캡션 미노출)</div><dl><div><dt>본문·구성</dt><dd>공구 기간 내 슬라이드(가격표·혜택 이미지)</dd></div><div><dt>댓글·DM</dt><dd>–</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="xn">그리드에서 캡션이 노출되지 않아 확정 못 함</div><div class="ft"><a href="https://www.instagram.com/p/DgPERIFlLMz/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DgPERIFlLMz</span></div></article>
+<article class="post" data-id="mimi6"><div class="ph"><span class="ac">레이디미미</span><span style="font-size:11px;color:var(--faint)">@by_ladymimi</span><span class="fmt c">캐러셀</span><span class="dt">11/25~30</span></div><div class="mbody"><button class="thb" type="button" data-lb="DgSZ7W4FI92" aria-label="레이디미미 11/25~30 게시물 표지 크게 보기"><img src="thumbs/DgSZ7W4FI92.jpg" loading="lazy" decoding="async" alt="레이디미미 11/25~30 게시물 표지"></button><div class="body"><div class="hook">(캡션 미노출)</div><dl><div><dt>본문·구성</dt><dd>공구 기간 내 슬라이드(가격표·혜택 이미지)</dd></div><div><dt>댓글·DM</dt><dd>–</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="xn">그리드에서 캡션이 노출되지 않아 확정 못 함</div><div class="ft"><a href="https://www.instagram.com/p/DgSZ7W4FI92/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DgSZ7W4FI92</span></div></article>
+<article class="post" data-id="pearl1"><div class="ph"><span class="ac">예레브</span><span style="font-size:11px;color:var(--faint)">@jj.pearl</span><span class="fmt r">릴스</span><span class="dt">12/02 20:02</span></div><div class="mbody"><button class="thb" type="button" data-lb="DgcZqdLROYt" aria-label="예레브 12/02 게시물 표지 크게 보기"><img src="thumbs/DgcZqdLROYt.jpg" loading="lazy" decoding="async" alt="예레브 12/02 게시물 표지"></button><div class="body"><div class="hook">홈케어 기기부터 시술까지 수천 쓴 사람… 분석화학 전공이라 유명하다고 좋다고 안 믿는다</div><dl><div><dt>본문·구성</dt><dd>전공자 신뢰 — 이름값이 아니라 원리로 판단</dd></div><div><dt>댓글·DM</dt><dd>–</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="xn">좋아요 비공개 계정</div><div class="ft"><a href="https://www.instagram.com/p/DgcZqdLROYt/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DgcZqdLROYt</span></div></article>
+<article class="post" data-id="pearl2"><div class="ph"><span class="ac">예레브</span><span style="font-size:11px;color:var(--faint)">@jj.pearl</span><span class="fmt c">캐러셀</span><span class="dt">12/02 22:19</span></div><div class="mbody"><button class="thb" type="button" data-lb="DgcpX1FkXhi" aria-label="예레브 12/02 게시물 표지 크게 보기"><img src="thumbs/DgcpX1FkXhi.jpg" loading="lazy" decoding="async" alt="예레브 12/02 게시물 표지"></button><div class="body"><div class="hook">솔직히 9만원대에 3가지 관리가🔥 갓성비 아닌가요 ㅠㅠ 그냥 시중의 EMS 아니고</div><dl><div><dt>본문·구성</dt><dd>EMS+미세전류 / 롱안부·팔자 고민 / 입에 물고 하는 운동기기·문지르는 EMS·시술 다 해봤는데 제 기준 효과 체감 1위 / 한쪽만 써봐도 눈에 보임</dd></div><div><dt>댓글·DM</dt><dd>–</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b>11</b></span><span>리포스트<b>4</b></span><span>공유<b class="zw">–</b></span></div><div class="ft"><a href="https://www.instagram.com/p/DgcpX1FkXhi/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DgcpX1FkXhi</span></div></article>
+<article class="post" data-id="pearl3"><div class="ph"><span class="ac">예레브</span><span style="font-size:11px;color:var(--faint)">@jj.pearl</span><span class="fmt c">캐러셀</span><span class="dt">12/02 23:31</span></div><div class="mbody"><button class="thb" type="button" data-lb="DgcxqLNEdxX" aria-label="예레브 12/02 게시물 표지 크게 보기"><img src="thumbs/DgcxqLNEdxX.jpg" loading="lazy" decoding="async" alt="예레브 12/02 게시물 표지"></button><div class="body"><div class="hook">마감 전 문의가🔥 Q&amp;A &amp; 시술·성형 시 사용 전 체크</div><dl><div><dt>본문·구성</dt><dd>마감 직전 질문 폭주 → Q&amp;A로 문의 흡수</dd></div><div><dt>댓글·DM</dt><dd>댓글 Q&amp;A</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="ft"><a href="https://www.instagram.com/p/DgcxqLNEdxX/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DgcxqLNEdxX</span></div></article>
+<article class="post" data-id="plie1"><div class="ph"><span class="ac">플리에</span><span style="font-size:11px;color:var(--faint)">@plie_maden</span><span class="fmt r">릴스</span><span class="dt">12/01 20:12</span></div><div class="mbody"><button class="thb" type="button" data-lb="DgZ1-qFzabv" aria-label="플리에 12/01 게시물 표지 크게 보기"><img src="thumbs/DgZ1-qFzabv.jpg" loading="lazy" decoding="async" alt="플리에 12/01 게시물 표지"></button><div class="body"><div class="hook">요즘따라 인중 수술했냐고 많이 물어보시는데 진짜 안했습니다!!!</div><dl><div><dt>본문·구성</dt><dd>&#x27;수술했냐&#x27;는 질문을 후킹으로 쓰는 반응형 릴스</dd></div><div><dt>댓글·DM</dt><dd>–</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="ft"><a href="https://www.instagram.com/p/DgZ1-qFzabv/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DgZ1-qFzabv</span></div></article>
+<article class="post" data-id="plie2"><div class="ph"><span class="ac">플리에</span><span style="font-size:11px;color:var(--faint)">@plie_maden</span><span class="fmt r">릴스</span><span class="dt">12/02 11:59</span></div><div class="mbody"><button class="thb" type="button" data-lb="DgbiZnhxy3G" aria-label="플리에 12/02 게시물 표지 크게 보기"><img src="thumbs/DgbiZnhxy3G.jpg" loading="lazy" decoding="async" alt="플리에 12/02 게시물 표지"></button><div class="body"><div class="hook">집에서 15분, 셀프거상 중안부·이중턱·사각턱까지</div><dl><div><dt>본문·구성</dt><dd>15분·3WAY를 한 줄에</dd></div><div><dt>댓글·DM</dt><dd>–</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="ft"><a href="https://www.instagram.com/p/DgbiZnhxy3G/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DgbiZnhxy3G</span></div></article>
+<article class="post" data-id="plie3"><div class="ph"><span class="ac">플리에</span><span style="font-size:11px;color:var(--faint)">@plie_maden</span><span class="fmt r">릴스</span><span class="dt">12/03 17:45</span></div><div class="mbody"><button class="thb" type="button" data-lb="DgeuzDBBUXS" aria-label="플리에 12/03 게시물 표지 크게 보기"><img src="thumbs/DgeuzDBBUXS.jpg" loading="lazy" decoding="async" alt="플리에 12/03 게시물 표지"></button><div class="body"><div class="hook">엠프터 주문 폭주🔥 오늘 중으로 품절될 것 같아요…</div><dl><div><dt>본문·구성</dt><dd>중안부만 되는 거 아니고 사각턱·이중턱까지 / 괄사로 풀기만 하지 마시고 EMS로 운동 / 오늘 주문은 내일 발송 / 다음 오픈 미정</dd></div><div><dt>댓글·DM</dt><dd>–</dd></div></dl></div></div><div class="mts"><span>좋아요<b>234</b></span><span>댓글<b>41</b></span><span>리포스트<b>6</b></span><span>공유<b>115</b></span></div><div class="ft"><a href="https://www.instagram.com/p/DgeuzDBBUXS/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DgeuzDBBUXS</span></div></article>
+<article class="post" data-id="plie4"><div class="ph"><span class="ac">플리에</span><span style="font-size:11px;color:var(--faint)">@plie_maden</span><span class="fmt c">캐러셀</span><span class="dt">12/06 19:04</span></div><div class="mbody"><button class="thb" type="button" data-lb="DgmmSBwEcoB" aria-label="플리에 12/06 게시물 표지 크게 보기"><img src="thumbs/DgmmSBwEcoB.jpg" loading="lazy" decoding="async" alt="플리에 12/06 게시물 표지"></button><div class="body"><div class="hook">⚠️ 중안부 디바이스 오늘 마감!!!</div><dl><div><dt>본문·구성</dt><dd>집에서 15분으로 셀프 거상 / 미세전류+EMS로 얼굴 근육을 움직여</dd></div><div><dt>댓글·DM</dt><dd>–</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="ft"><a href="https://www.instagram.com/p/DgmmSBwEcoB/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DgmmSBwEcoB</span></div></article>
+<article class="post" data-id="yuri1"><div class="ph"><span class="ac">w라벨(최유리)</span><span style="font-size:11px;color:var(--faint)">@derful_yuri</span><span class="fmt r">릴스</span><span class="dt">10/17</span></div><div class="mbody"><button class="thb" type="button" data-lb="DemCBsrBmAw" aria-label="w라벨(최유리) 10/17 게시물 표지 크게 보기"><img src="thumbs/DemCBsrBmAw.jpg" loading="lazy" decoding="async" alt="w라벨(최유리) 10/17 게시물 표지"></button><div class="body"><div class="hook">2023년 w라벨에서 소개해드렸던 이중턱 EMS 기억나세요? 2023년 3차까지 수천 분이…</div><dl><div><dt>본문·구성</dt><dd>2023년부터 판매한 브랜드 신뢰 — 재구매 고객 대상 소구</dd></div><div><dt>댓글·DM</dt><dd>–</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="xn">좋아요 비공개 계정</div><div class="ft"><a href="https://www.instagram.com/p/DemCBsrBmAw/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DemCBsrBmAw</span></div></article>
+<article class="post" data-id="yuri2"><div class="ph"><span class="ac">w라벨(최유리)</span><span style="font-size:11px;color:var(--faint)">@derful_yuri</span><span class="fmt r">릴스</span><span class="dt">10/18</span></div><div class="mbody"><button class="thb" type="button" data-lb="Deonf5yhwdv" aria-label="w라벨(최유리) 10/18 게시물 표지 크게 보기"><img src="thumbs/Deonf5yhwdv.jpg" loading="lazy" decoding="async" alt="w라벨(최유리) 10/18 게시물 표지"></button><div class="body"><div class="hook">2023년에 저를 보신 고객님들이 이중턱 EMS 주문… 아직도 잘 쓰신다</div><dl><div><dt>본문·구성</dt><dd>장기 사용 후기로 내구성 신뢰</dd></div><div><dt>댓글·DM</dt><dd>–</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="ft"><a href="https://www.instagram.com/p/Deonf5yhwdv/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/Deonf5yhwdv</span></div></article>
+<article class="post" data-id="yuri3"><div class="ph"><span class="ac">w라벨(최유리)</span><span style="font-size:11px;color:var(--faint)">@derful_yuri</span><span class="fmt r">릴스</span><span class="dt">10/20</span></div><div class="mbody"><button class="thb" type="button" data-lb="DesvsvjB7cZ" aria-label="w라벨(최유리) 10/20 게시물 표지 크게 보기"><img src="thumbs/DesvsvjB7cZ.jpg" loading="lazy" decoding="async" alt="w라벨(최유리) 10/20 게시물 표지"></button><div class="body"><div class="hook">중안부 길기로는 둘째가라면 서러운 저예요!</div><dl><div><dt>본문·구성</dt><dd>셜록뷰티 컨설팅에서도 중안부가 긴 편이라더라 — 셀프 진단형</dd></div><div><dt>댓글·DM</dt><dd>–</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="ft"><a href="https://www.instagram.com/p/DesvsvjB7cZ/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DesvsvjB7cZ</span></div></article>
+<article class="post" data-id="yuri4"><div class="ph"><span class="ac">w라벨(최유리)</span><span style="font-size:11px;color:var(--faint)">@derful_yuri</span><span class="fmt c">캐러셀</span><span class="dt">10/22</span></div><div class="mbody"><button class="thb" type="button" data-lb="DeypTjsgcno" aria-label="w라벨(최유리) 10/22 게시물 표지 크게 보기"><img src="thumbs/DeypTjsgcno.jpg" loading="lazy" decoding="async" alt="w라벨(최유리) 10/22 게시물 표지"></button><div class="body"><div class="hook">중안부 줄여주는 EMS 오늘 마지막 날🔔</div><dl><div><dt>본문·구성</dt><dd>&#x27;몇백만원짜리 디바이스 사면 뭐해요&#x27; 손으로 계속 굴려줘야 하고 무겁고 — 고가 기기 대체</dd></div><div><dt>댓글·DM</dt><dd>–</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="ft"><a href="https://www.instagram.com/p/DeypTjsgcno/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DeypTjsgcno</span></div></article>
+<article class="post" data-id="mandeo1"><div class="ph"><span class="ac">만더기</span><span style="font-size:11px;color:var(--faint)">@mandeogii</span><span class="fmt r">릴스</span><span class="dt">11/22 12:11</span></div><div class="mbody"><button class="thb" type="button" data-lb="DgA2EJbgIAM" aria-label="만더기 11/22 게시물 표지 크게 보기"><img src="thumbs/DgA2EJbgIAM.jpg" loading="lazy" decoding="async" alt="만더기 11/22 게시물 표지"></button><div class="body"><div class="hook">본품 증정 이벤트까지 ‼️ 나만큼 중안부로 스트레스 받는다?</div><dl><div><dt>본문·구성</dt><dd>&#x27;18차 완판되는데는 이유가 있네요&#x27; / 에슬 공식몰 제휴 광고(&#x27;광고&#x27; 표기 + @essl_official 공동작업자) / 링크에 utm_term=mandeogii · utm_content=ya_m_em_261117_01(11/17 캠페인 코드)</dd></div><div><dt>댓글·DM</dt><dd>댓글 &#x27;디바이스&#x27; → 댓글 단 사람 전원 비밀 할인링크 DM / 팔로워 1명 본품 증정</dd></div></dl></div></div><div class="mts"><span>좋아요<b>134</b></span><span>댓글<b>94</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="xn">공구가 아닌 에슬 공식몰 제휴 광고</div><div class="ft"><a href="https://www.instagram.com/p/DgA2EJbgIAM/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DgA2EJbgIAM</span></div></article>
+<article class="post" data-id="yeonah1"><div class="ph"><span class="ac">Han yeonah</span><span style="font-size:11px;color:var(--faint)">@shortbutstunning</span><span class="fmt r">릴스</span><span class="dt">8/24 10:00</span></div><div class="mbody"><button class="thb" type="button" data-lb="DcZyiN6kwXg" aria-label="Han yeonah 8/24 게시물 표지 크게 보기"><img src="thumbs/DcZyiN6kwXg.jpg" loading="lazy" decoding="async" alt="Han yeonah 8/24 게시물 표지"></button><div class="body"><div class="hook">10시부터 엠프터 시작이에요 57%할인…</div><dl><div><dt>본문·구성</dt><dd>얼굴 PT 15분 / 피부과 예약·이동·회복기간 없이, 다운타임 없음 / 44세 되면서 처진 턱선·내려온 중안부가 먼저 보이더라 / 좌우 균일 전류로 비대칭 교정</dd></div><div><dt>댓글·DM</dt><dd>고정댓글로 미백크림 재공구 요청 유도 / 선착순 30명 브라이트닝 미백크림(기미크림) 증정</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b>8</b></span><span>리포스트<b>1</b></span><span>공유<b class="zw">–</b></span></div><div class="ft"><a href="https://www.instagram.com/p/DcZyiN6kwXg/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DcZyiN6kwXg</span></div></article>
+<article class="post" data-id="mins1"><div class="ph"><span class="ac">민스샵(업체)</span><span style="font-size:11px;color:var(--faint)">@minsshop_official</span><span class="fmt u">미확인</span><span class="dt">7/23</span></div><div class="mbody"><button class="thb" type="button" data-lb="DbITW9IgRzH" aria-label="민스샵(업체) 7/23 게시물 표지 크게 보기"><img src="thumbs/DbITW9IgRzH.jpg" loading="lazy" decoding="async" alt="민스샵(업체) 7/23 게시물 표지"></button><div class="body"><div class="hook">민스샵에서 첫 프로모션 오픈했어요! 궁금한 점은 언제든 문의</div><dl><div><dt>본문·구성</dt><dd>업체 계정의 첫 프로모션 — 인플루언서 공구가 아닌 업체 판매</dd></div><div><dt>댓글·DM</dt><dd>문의 유도</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b>8</b></span><span>리포스트<b>4</b></span><span>공유<b class="zw">–</b></span></div><div class="xn">인플루언서 공구가 아닌 업체 계정 판매(형식 미확인)</div><div class="ft"><a href="https://www.instagram.com/p/DbITW9IgRzH/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DbITW9IgRzH</span></div></article>
+<article class="post" data-id="na1"><div class="ph"><span class="ac">작성자 미확인</span><span class="fmt u">미확인</span><span class="dt">8/14</span></div><div class="mbody"><button class="thb" type="button" data-lb="DcA0EusS_TQ" aria-label="작성자 미확인 8/14 게시물 표지 크게 보기"><img src="thumbs/DcA0EusS_TQ.jpg" loading="lazy" decoding="async" alt="작성자 미확인 8/14 게시물 표지"></button><div class="body"><div class="hook">(캡션 없음)</div><dl><div><dt>본문·구성</dt><dd>엠프터 키워드 검색에 노출됐으나 캡션이 없어 계정을 확정하지 못함</dd></div><div><dt>댓글·DM</dt><dd>–</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="ft"><a href="https://www.instagram.com/p/DcA0EusS_TQ/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DcA0EusS_TQ</span></div></article>
+<article class="post" data-id="na2"><div class="ph"><span class="ac">작성자 미확인</span><span class="fmt u">미확인</span><span class="dt">8/23</span></div><div class="mbody"><button class="thb" type="button" data-lb="DcYe-LkieQj" aria-label="작성자 미확인 8/23 게시물 표지 크게 보기"><img src="thumbs/DcYe-LkieQj.jpg" loading="lazy" decoding="async" alt="작성자 미확인 8/23 게시물 표지"></button><div class="body"><div class="hook">엠프터 2차 공구는 내일 오전 10시부터</div><dl><div><dt>본문·구성</dt><dd>오픈 전날 예고</dd></div><div><dt>댓글·DM</dt><dd>–</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="ft"><a href="https://www.instagram.com/p/DcYe-LkieQj/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DcYe-LkieQj</span></div></article>
+<article class="post" data-id="na3"><div class="ph"><span class="ac">작성자 미확인</span><span class="fmt u">미확인</span><span class="dt">9/2</span></div><div class="mbody"><button class="thb" type="button" data-lb="DcxHUcJiS1H" aria-label="작성자 미확인 9/2 게시물 표지 크게 보기"><img src="thumbs/DcxHUcJiS1H.jpg" loading="lazy" decoding="async" alt="작성자 미확인 9/2 게시물 표지"></button><div class="body"><div class="hook">엠프터 마지막 날</div><dl><div><dt>본문·구성</dt><dd>마감일 게시물</dd></div><div><dt>댓글·DM</dt><dd>–</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="ft"><a href="https://www.instagram.com/p/DcxHUcJiS1H/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DcxHUcJiS1H</span></div></article>
+<article class="post" data-id="na4"><div class="ph"><span class="ac">작성자 미확인</span><span class="fmt u">미확인</span><span class="dt">9/14</span></div><div class="mbody"><button class="thb" type="button" data-lb="DdQ5bBqSVrD" aria-label="작성자 미확인 9/14 게시물 표지 크게 보기"><img src="thumbs/DdQ5bBqSVrD.jpg" loading="lazy" decoding="async" alt="작성자 미확인 9/14 게시물 표지"></button><div class="body"><div class="hook">(캡션 없음)</div><dl><div><dt>본문·구성</dt><dd>9/14 라운드 — 작성자 미확인</dd></div><div><dt>댓글·DM</dt><dd>–</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="ft"><a href="https://www.instagram.com/p/DdQ5bBqSVrD/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DdQ5bBqSVrD</span></div></article>
+<article class="post" data-id="na5"><div class="ph"><span class="ac">작성자 미확인</span><span class="fmt u">미확인</span><span class="dt">10/29</span></div><div class="mbody"><button class="thb" type="button" data-lb="DfD4kfvkiq1" aria-label="작성자 미확인 10/29 게시물 표지 크게 보기"><img src="thumbs/DfD4kfvkiq1.jpg" loading="lazy" decoding="async" alt="작성자 미확인 10/29 게시물 표지"></button><div class="body"><div class="hook">OPEN + 선착순 이벤트, 잠시 후 11시 오픈</div><dl><div><dt>본문·구성</dt><dd>오전 11시 오픈 + 선착순 이벤트</dd></div><div><dt>댓글·DM</dt><dd>–</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b>7</b></span><span>리포스트<b>2</b></span><span>공유<b class="zw">–</b></span></div><div class="xn">표지 수집하며 원문 확인 — 실제 작성자는 @kimmm_nim(킴님). 위 &#x27;작성자 미확인&#x27;은 이전 조사 분류 그대로 둠</div><div class="ft"><a href="https://www.instagram.com/p/DfD4kfvkiq1/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DfD4kfvkiq1</span></div></article>
+<article class="post" data-id="na6"><div class="ph"><span class="ac">작성자 미확인</span><span class="fmt u">미확인</span><span class="dt">11/26</span></div><div class="mbody"><button class="thb" type="button" data-lb="DgNTzqhEgAp" aria-label="작성자 미확인 11/26 게시물 표지 크게 보기"><img src="thumbs/DgNTzqhEgAp.jpg" loading="lazy" decoding="async" alt="작성자 미확인 11/26 게시물 표지"></button><div class="body"><div class="hook">사용법 안내</div><dl><div><dt>본문·구성</dt><dd>사용법 게시물</dd></div><div><dt>댓글·DM</dt><dd>–</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="ft"><a href="https://www.instagram.com/p/DgNTzqhEgAp/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DgNTzqhEgAp</span></div></article>
+<article class="post" data-id="na7"><div class="ph"><span class="ac">작성자 미확인</span><span class="fmt u">미확인</span><span class="dt">12/04</span></div><div class="mbody"><button class="thb" type="button" data-lb="DghwN82ETtf" aria-label="작성자 미확인 12/04 게시물 표지 크게 보기"><img src="thumbs/DghwN82ETtf.jpg" loading="lazy" decoding="async" alt="작성자 미확인 12/04 게시물 표지"></button><div class="body"><div class="hook">완전 효율충… 핸드폰·청소·설거지하면서 관리</div><dl><div><dt>본문·구성</dt><dd>핸즈프리 일상 장면 실증</dd></div><div><dt>댓글·DM</dt><dd>–</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="ft"><a href="https://www.instagram.com/p/DghwN82ETtf/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DghwN82ETtf</span></div></article>
+<article class="post" data-id="na8"><div class="ph"><span class="ac">작성자 미확인</span><span class="fmt u">미확인</span><span class="dt">12/11</span></div><div class="mbody"><button class="thb" type="button" data-lb="DgzHYL3Iz6a" aria-label="작성자 미확인 12/11 게시물 표지 크게 보기"><img src="thumbs/DgzHYL3Iz6a.jpg" loading="lazy" decoding="async" alt="작성자 미확인 12/11 게시물 표지"></button><div class="body"><div class="hook">(캡션 없음)</div><dl><div><dt>본문·구성</dt><dd>12/11 라운드 — 작성자 미확인</dd></div><div><dt>댓글·DM</dt><dd>–</dd></div></dl></div></div><div class="mts"><span>좋아요<b class="zw">–</b></span><span>댓글<b class="zw">–</b></span><span>리포스트<b class="zw">–</b></span><span>공유<b class="zw">–</b></span></div><div class="ft"><a href="https://www.instagram.com/p/DgzHYL3Iz6a/" target="_blank" rel="noopener">원문 인스타 ↗</a><span class="sc">/p/DgzHYL3Iz6a</span></div></article>
+</div>
+      <div class="empty hidden" id="empty">조건에 맞는 게시물이 없습니다. 필터를 풀어보세요.</div>
+
+      <div class="legend">
+        <h4>한계 (사실 그대로)</h4>
+        <ul>
+          <li>좋아요 수가 <b>비공개</b>("외 여러 명이 좋아합니다")인 계정이 7곳: @vividyooni_ · @by_ladymimi · @jj.pearl · @yoon__bling · @derful_yuri · @minsshop_official · @shortbutstunning — <b>숫자가 보이는 게시물만</b> 기록했습니다.</li>
+          <li>캐러셀은 그리드에서 캡션이 노출되지 않아, 공구 기간 안의 슬라이드 게시물까지 캡션 단위로 확정하지는 못했습니다. 확정한 것은 원문을 직접 연 것들입니다.</li>
+          <li>스토리·라이브·종료된 링크는 조회 불가로 제외. 확인 못 한 값은 <b>–</b>로 표시했습니다.</li>
+          <li>모든 링크는 실제로 열어 존재를 확인한 URL만 실었습니다.</li>
+          <li>표지 이미지 <b>53장</b>은 2026-12-17 인스타 원문에서 직접 내려받아 <b>thumbs/</b> 폴더에 저장했습니다(긴 변 600px·JPEG). 게시물이 내려가면 표지도 함께 사라지므로, 필요하면 이 페이지를 캡처해 두세요.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><span class="no">03</span><h2>비주얼 갤러리</h2><span class="tagx">53건 전부 · 눌러서 크게</span></div>
+      <div class="rule"></div>
+      <p class="note" style="margin-bottom:10px">인스타 원문에서 실제로 내려받은 표지 53장. 표지 구도·색·첫 줄 배치를 계정별로 나란히 놓고 비교하는 용도입니다. 사진을 누르면 크게 보기 → 인스타 원문까지 한 번에 열립니다.</p>
+      <div class="gal" id="gal"></div>
+    </div>
+  </section>
+
+  <!-- ============ 03 ============ -->
+  <section class="panel" id="p3" role="tabpanel" aria-labelledby="t3">
+
+    <div class="sec">
+      <div class="sec-h"><span class="no">01</span><h2>사니엘 12건 타임라인</h2><span class="tagx">1차 10/5~7 · 2차 11/16~18</span></div>
+      <div class="rule"></div>
+      <p class="note" style="margin-bottom:12px">@sani_and_haeng · 24.5만 · 판매: 자체 사이트. 11/2~4는 '모제림 기획전'이라 엠프터가 아님 — 엠프터는 <b style="color:var(--ink)">10/5~10/7 · 11/16~11/18 두 번</b>뿐.</p>
+      <ul class="tl">
+        <li class="first key mi"><div class="st"><span class="dt">10/03 18:55</span><span class="fmt r">릴스</span><span class="stg">예열①</span></div>
+          <div class="wt">내돈내산 후기 + 댓글 [숏안부] → 링크 DM</div>
+          <div class="wy">"광고 아니고 내 카드로 결제"로 신뢰 → 댓글 2,915개로 도달 폭발. <a href="https://www.instagram.com/p/DeByS1SyCNH/" target="_blank" rel="noopener">원문 ↗</a></div><button class="tlb" type="button" data-lb="DeByS1SyCNH" aria-label="표지 크게 보기 (DeByS1SyCNH)"><img src="thumbs/DeByS1SyCNH.jpg" loading="lazy" decoding="async" alt="사니엘 블랑 DeByS1SyCNH 게시물 표지"></button></li>
+        <li class="key mi"><div class="st"><span class="dt">10/04 12:47</span><span class="fmt r">릴스</span><span class="stg">예열②</span></div>
+          <div class="wt">댓글 [❤️] 추첨 이벤트 + 동안 비율 수치</div>
+          <div class="wy">좋아요 847(계정 내 최고) — 오픈 전에 사람을 모음. <a href="https://www.instagram.com/p/DeDs-HRS5pT/" target="_blank" rel="noopener">원문 ↗</a></div><button class="tlb" type="button" data-lb="DeDs-HRS5pT" aria-label="표지 크게 보기 (DeDs-HRS5pT)"><img src="thumbs/DeDs-HRS5pT.jpg" loading="lazy" decoding="async" alt="사니엘 블랑 DeDs-HRS5pT 게시물 표지"></button></li>
+        <li class="mi"><div class="st"><span class="dt">10/04 15:47</span><span class="fmt r">릴스</span><span class="stg">예열③</span></div>
+          <div class="wt">시술 공포 릴스 — "인중축소·거상은 흉터 때문에 못 하겠다"</div>
+          <div class="wy">공유 663 — 저장·공유형. <a href="https://www.instagram.com/p/DeEBlYXyOx9/" target="_blank" rel="noopener">원문 ↗</a></div><button class="tlb" type="button" data-lb="DeEBlYXyOx9" aria-label="표지 크게 보기 (DeEBlYXyOx9)"><img src="thumbs/DeEBlYXyOx9.jpg" loading="lazy" decoding="async" alt="사니엘 블랑 DeEBlYXyOx9 게시물 표지"></button></li>
+        <li class="key mi"><div class="st"><span class="dt">10/05 11:01</span><span class="fmt c">캐러셀</span><span class="stg">오픈</span></div>
+          <div class="wt">스펙 캐러셀 — 가격·구성·인증·주의사항 전부</div>
+          <div class="wy">문의를 캡션에서 미리 차단. <a href="https://www.instagram.com/p/DeGFs_3ElIw/" target="_blank" rel="noopener">원문 ↗</a></div><button class="tlb" type="button" data-lb="DeGFs_3ElIw" aria-label="표지 크게 보기 (DeGFs_3ElIw)"><img src="thumbs/DeGFs_3ElIw.jpg" loading="lazy" decoding="async" alt="사니엘 블랑 DeGFs_3ElIw 게시물 표지"></button></li>
+        <li class="mi"><div class="st"><span class="dt">10/06 20:38</span><span class="fmt r">릴스</span><span class="stg">오픈+1</span></div>
+          <div class="wt">적립금 이벤트 — "댓글에 ⚡️만"</div>
+          <div class="wy">재노출용. <a href="https://www.instagram.com/p/DeJsiQ7yDN_/" target="_blank" rel="noopener">원문 ↗</a></div><button class="tlb" type="button" data-lb="DeJsiQ7yDN_" aria-label="표지 크게 보기 (DeJsiQ7yDN_)"><img src="thumbs/DeJsiQ7yDN_.jpg" loading="lazy" decoding="async" alt="사니엘 블랑 DeJsiQ7yDN_ 게시물 표지"></button></li>
+        <li class="key mi"><div class="st"><span class="dt">10/07 10:35</span><span class="fmt c">캐러셀</span><span class="stg">오픈+2</span></div>
+          <div class="wt">사용법·모드·주의사항 총정리 캐러셀</div>
+          <div class="wy">댓글 74 — Q&amp;A를 한 곳에 모음. <a href="https://www.instagram.com/p/DeLMUl_Espz/" target="_blank" rel="noopener">원문 ↗</a></div><button class="tlb" type="button" data-lb="DeLMUl_Espz" aria-label="표지 크게 보기 (DeLMUl_Espz)"><img src="thumbs/DeLMUl_Espz.jpg" loading="lazy" decoding="async" alt="사니엘 블랑 DeLMUl_Espz 게시물 표지"></button></li>
+        <li class="mi"><div class="st"><span class="dt">10/10 20:57</span><span class="fmt c">캐러셀</span><span class="stg">마감 후</span></div>
+          <div class="wt">후기 이벤트(구매자 대상 선물)</div>
+          <div class="wy">재구매·2차 명분. <a href="https://www.instagram.com/p/DeUB3I-kjTr/" target="_blank" rel="noopener">원문 ↗</a></div><button class="tlb" type="button" data-lb="DeUB3I-kjTr" aria-label="표지 크게 보기 (DeUB3I-kjTr)"><img src="thumbs/DeUB3I-kjTr.jpg" loading="lazy" decoding="async" alt="사니엘 블랑 DeUB3I-kjTr 게시물 표지"></button></li>
+        <li class="mi"><div class="st"><span class="dt">11/15 09:09</span><span class="fmt r">릴스</span><span class="stg">2차 예열</span></div>
+          <div class="wt">"120만뷰·공유 1만 터진" 반반테스트</div>
+          <div class="wy">1차 성과를 사회적 증거로 재활용. <a href="https://www.instagram.com/p/DfvdbKKSLlN/" target="_blank" rel="noopener">원문 ↗</a></div><button class="tlb" type="button" data-lb="DfvdbKKSLlN" aria-label="표지 크게 보기 (DfvdbKKSLlN)"><img src="thumbs/DfvdbKKSLlN.jpg" loading="lazy" decoding="async" alt="사니엘 블랑 DfvdbKKSLlN 게시물 표지"></button></li>
+        <li class="mi"><div class="st"><span class="dt">11/16 07:52</span><span class="fmt r">릴스</span><span class="stg">2차 오픈</span></div>
+          <div class="wt">모닝 이벤트(하트 댓글)</div>
+          <div class="wy">오전 트래픽 확보. <a href="https://www.instagram.com/p/Dfx5cleyiz9/" target="_blank" rel="noopener">원문 ↗</a></div><button class="tlb" type="button" data-lb="Dfx5cleyiz9" aria-label="표지 크게 보기 (Dfx5cleyiz9)"><img src="thumbs/Dfx5cleyiz9.jpg" loading="lazy" decoding="async" alt="사니엘 블랑 Dfx5cleyiz9 게시물 표지"></button></li>
+        <li class="key mi"><div class="st"><span class="dt">11/16 10:59</span><span class="fmt c">캐러셀</span><span class="stg">2차 오픈</span></div>
+          <div class="wt">오픈 캐러셀 — "재고 완판에 이어 프리오더까지"</div>
+          <div class="wy">희소성 + 수요 증명. <a href="https://www.instagram.com/p/DfyO2xyElY5/" target="_blank" rel="noopener">원문 ↗</a></div><button class="tlb" type="button" data-lb="DfyO2xyElY5" aria-label="표지 크게 보기 (DfyO2xyElY5)"><img src="thumbs/DfyO2xyElY5.jpg" loading="lazy" decoding="async" alt="사니엘 블랑 DfyO2xyElY5 게시물 표지"></button></li>
+        <li class="mi"><div class="st"><span class="dt">11/16 11:20</span><span class="fmt c">캐러셀</span><span class="stg">2차 오픈</span></div>
+          <div class="wt">1차 사용법 캐러셀 그대로 재업로드</div>
+          <div class="wy">제작비 0으로 문의 흡수. <a href="https://www.instagram.com/p/DfyRO6zkr01/" target="_blank" rel="noopener">원문 ↗</a></div><button class="tlb" type="button" data-lb="DfyRO6zkr01" aria-label="표지 크게 보기 (DfyRO6zkr01)"><img src="thumbs/DfyRO6zkr01.jpg" loading="lazy" decoding="async" alt="사니엘 블랑 DfyRO6zkr01 게시물 표지"></button></li>
+        <li class="mi"><div class="st"><span class="dt">11/16 18:33</span><span class="fmt r">릴스</span><span class="stg">2차 오픈</span></div>
+          <div class="wt">"언니와 이모를 결정하는 건 중안부 길이" 감성 릴스</div>
+          <div class="wy">저녁 트래픽. <a href="https://www.instagram.com/p/DfzCwbnycpm/" target="_blank" rel="noopener">원문 ↗</a></div><button class="tlb" type="button" data-lb="DfzCwbnycpm" aria-label="표지 크게 보기 (DfzCwbnycpm)"><img src="thumbs/DfzCwbnycpm.jpg" loading="lazy" decoding="async" alt="사니엘 블랑 DfzCwbnycpm 게시물 표지"></button></li>
+      </ul>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><span class="no">02</span><h2>카피 7단계 틀</h2><span class="tagx">그대로 베낄 구조 · 원문</span></div>
+      <div class="rule"></div>
+      <div class="tmpl">
+        <div class="ln"><span class="no">1</span><div><div class="tx">중안부정병말기에서... 숏안부가 되💗</div><div class="rl">후킹 — 문제를 한 단어로 규정하고 결과를 먼저 보여줌</div></div></div>
+        <div class="ln"><span class="no">2</span><div><div class="tx">오늘도 중력에 져버린 내 얼굴... 끌어올려봅니다</div><div class="rl">공감 — 같은 고민임을 확인시키는 일상 언어</div></div></div>
+        <div class="ln"><span class="no">3</span><div><div class="tx">협찬, 광고, 선물 아니고 내돈내산으로 2026.05.27 내 카드로 결제하고 쓰던 고놈템</div><div class="rl">신뢰 — 광고 아님을 날짜·결제 사실로 못 박음</div></div></div>
+        <div class="ln"><span class="no">4</span><div><div class="tx">인중축소·거상은 못 하겠다(흉터 후기) / 괄사·경락·안면운동기구 다 해봤는데</div><div class="rl">대체 — 기존 대안(시술·괄사)의 공포·번거로움을 먼저 꺼냄</div></div></div>
+        <div class="ln"><span class="no">5</span><div><div class="tx">손으로 잡고 문지르거나 굴릴 필요 없이 얼굴에 쓰기만 하면</div><div class="rl">차별 — 핸즈프리 한 줄로 경쟁 기기와 갈라섬</div></div></div>
+        <div class="ln"><span class="no">6</span><div><div class="tx">재고 완판에 이어 프리오더까지 / 120만뷰·공유 1만</div><div class="rl">증거 — 숫자로 수요를 증명</div></div></div>
+        <div class="ln"><span class="no">7</span><div><div class="tx">댓글에 [숏안부] 남겨주시면 미리 링크 드릴께요 / 월요일 오전 11시 오픈</div><div class="rl">행동 — 링크를 캡션에 두지 않고 댓글·DM으로, 오픈 시각 명시</div></div></div>
+      </div>
+      <p class="note" style="margin-top:8px">위 7줄은 사니엘 원문 캡션 순서 그대로입니다. 아래 '역할'과 '우리 말투'는 이 브리핑에서 정리한 해석·초안입니다.</p>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><span class="no">03</span><h2>각 줄 역할 + 우리 말투 변환</h2><span class="tagx">초안(제안)</span></div>
+      <div class="rule"></div>
+      <div class="tmpl">
+        <div class="ln"><span class="no">1</span><div><div class="tx">후킹</div><div class="rl">스크롤을 멈추게 하는 한 줄. 감정 단어(정병·이모)를 앞에 두고 결과(숏안부)를 뒤에 붙임</div><div class="my"><b>우리 말투</b> 중안부 길어서 늘 이모 소리 듣는 사람? 나 3년 동안 괄사만 했다</div></div></div>
+        <div class="ln"><span class="no">2</span><div><div class="tx">공감</div><div class="rl">같은 처지임을 알려 '내 이야기'로 만드는 줄</div><div class="my"><b>우리 말투</b> 손 아프고 귀찮고 결국 안 하더라</div></div></div>
+        <div class="ln"><span class="no">3</span><div><div class="tx">신뢰</div><div class="rl">광고 아님을 사실(날짜·결제)로 증명 — 우리는 코페르 공구 이력으로 대체 가능</div><div class="my"><b>우리 말투</b> 광고 아니고 내 돈 주고 산 거. 댓글에 [중안부] 남기면 내가 쓴 순서랑 링크 먼저 보내줄게</div></div></div>
+        <div class="ln"><span class="no">4</span><div><div class="tx">대체</div><div class="rl">시술·고가 기기의 공포와 번거로움을 먼저 인정한 뒤 대안으로 넘김</div><div class="my"><b>우리 말투</b> 리프팅 시술 상담 갔다가 흉터 후기 보고 접은 사람… 이건 붙이고 15분이면 끝</div></div></div>
+        <div class="ln"><span class="no">5</span><div><div class="tx">차별</div><div class="rl">핸즈프리 — 경쟁 기기·괄사와의 결정적 차이를 한 문장으로</div><div class="my"><b>우리 말투</b> 마스크 차고 설거지하고 청소해도 되는 거. 손이 자유로우니까 까먹고 15분 지나가</div></div></div>
+        <div class="ln"><span class="no">6</span><div><div class="tx">증거</div><div class="rl">완판·뷰·공유 수치. 2차부터는 1차 성과를 그대로 재활용</div><div class="my"><b>우리 말투</b> 지난 오픈 때 완판 나고 프리오더까지 받았던 거라 이번엔 수량 여유 없음</div></div></div>
+        <div class="ln"><span class="no">7</span><div><div class="tx">행동</div><div class="rl">댓글 키워드 → DM으로 링크. 오픈 시각을 분 단위로 명시</div><div class="my"><b>우리 말투</b> 댓글에 [중안부] 남겨주면 열리자마자 링크 보내줄게. {요일} 오전 10시 오픈</div></div></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><span class="no">04</span><h2>이 계정에서 꼭 가져갈 3가지</h2><span class="tagx">실행 원칙</span></div>
+      <div class="rule"></div>
+      <ol class="sum">
+        <li><span class="n">1</span><h3>댓글 키워드로 링크를 배포한다</h3><p>"댓글에 [숏안부]" → DM. 링크를 캡션에 안 두고 댓글로 받으면 (a) 댓글 수 폭발 (b) DM으로 재접촉 (c) 알고리즘 노출.</p></li>
+        <li><span class="n">2</span><h3>오픈 후 댓글은 '구매완료' 인증판으로</h3><p>2차 오픈 댓글 49개 중 대부분이 "구매완료❤️"이고 작성자가 전부 하트를 눌러줌. 다음 구매자의 결정을 대신 만들어 준다.</p></li>
+        <li><span class="n">3</span><h3>사용법 캐러셀을 재활용한다</h3><p>1차에서 만든 사용법·모드·주의사항 캐러셀을 2차에 거의 그대로 재업로드. 제작비 0, 문의 흡수 최대.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ 04 ============ -->
+  <section class="panel" id="p4" role="tabpanel" aria-labelledby="t4">
+
+    <div class="sec">
+      <div class="sec-h"><span class="no">01</span><h2>메인 소구 3종</h2><span class="tagx">이 3개로 간다</span></div>
+      <div class="rule"></div>
+      <div class="tblwrap">
+        <table class="tbl">
+          <thead><tr><th style="width:6%">순위</th><th style="width:22%">소구</th><th style="width:36%">근거 (타사 데이터)</th><th style="width:36%">우리 각도</th></tr></thead>
+          <tbody>
+            <tr class="hl"><td class="first c" data-l="순위"><b>1</b></td><td data-l="소구"><b>중안부 = 숏안부</b><br><span style="font-size:11px;color:var(--muted)">얼굴 길이·비율</span></td><td data-l="근거">9/11 계정 채택, 반응 1위(사니엘 댓글 2,915·좋아요 847)</td><td data-l="각도">"중안부 길면 이모, 짧으면 언니" 같은 <b>비율 비교 컷</b>. 사니엘 표현을 그대로 쓰지 말고 우리 말투로</td></tr>
+            <tr class="hl"><td class="first c" data-l="순위"><b>2</b></td><td data-l="소구"><b>15분 핸즈프리</b><br><span style="font-size:11px;color:var(--muted)">손이 자유로움</span></td><td data-l="근거">7/11 채택, 윤블링 "마스크 차고 있는 것도 까먹음" / 한연아 "얼굴 PT"</td><td data-l="각도"><b>일상 장면 실증</b>(설거지·청소·폰 하면서) — 쏠싸 생활 장면과 잘 맞음</td></tr>
+            <tr class="hl"><td class="first c" data-l="순위"><b>3</b></td><td data-l="소구"><b>시술·고가 디바이스 대체</b></td><td data-l="근거">5/11 채택, 공유 663(사니엘) · w라벨 "몇백만원짜리 사면 뭐해요" · 예레브 "9만원대 갓성비"</td><td data-l="각도">"울쎄라 1회 값으로 3년" 같은 <b>가격 환산</b> 카피</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><span class="no">02</span><h2>코페르 딥프팅 앰플 병행</h2><span class="tagx">할 것 · 조건 확인 필요</span></div>
+      <div class="rule"></div>
+      <div class="card pad">
+        <p style="font-size:12.5px;line-height:1.75">레이디미미가 이미 검증한 조합입니다 — 엠프터 공구 기간에 <b>코페르 딥프팅 앰플</b>을 병행 소구("엠프터 사용 전 앰플" 안내까지). 우리는 코페르 공구 이력이 있어 <b>가장 유리한 위치</b>입니다.</p>
+        <p style="font-size:12.5px;line-height:1.75;margin-top:8px">실행(권장) — 엠프터 공구 페이지·공지에 <b>"코페르 딥프팅 앰플 N% 추가"</b> 안내 + 캐러셀 마지막 장에 "함께 쓰는 루틴" 컷.</p>
+        <div class="risk" style="margin-top:10px;border-left-color:var(--accent)">
+          <h4><span class="rn">!</span>미확인</h4>
+          <p>코페르 쪽 <b>재고·할인 조건</b>은 아직 확인되지 않았습니다. 경쟁사 중 실제로 앰플을 끼워 판 곳은 레이디미미 1곳뿐 → <b>차별점으로 쓸 수 있는 빈 자리</b>.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><span class="no">03</span><h2>D-5 ~ 마감 8컷</h2><span class="tagx">카피 초안 · 복사 버튼</span></div>
+      <div class="rule"></div>
+      <p class="note">카피는 원문 데이터를 근거로 쏠싸 말투로 쓴 <b>초안</b>입니다. { } 안은 회의에서 정할 값.</p>
+      <div class="cuts" id="cuts"></div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><span class="no">04</span><h2>회의 결정 · 발행 전 체크</h2><span class="tagx">체크는 이 기기에 저장</span></div>
+      <div class="rule"></div>
+      <div class="chk-lbl first">회의에서 정할 값</div>
+      <div class="chkl">
+        <label class="chk"><input type="checkbox" data-key="essl.empter.chk.dec1"><span class="ct2">오픈 시각 확정 — 오전 10시 / 11시<span class="cd">타사는 10:00(비비드윤·윤블링·한연아) 또는 11:00(사니엘). 카피의 {요일} 오전 10시를 여기서 고정.</span></span></label>
+        <label class="chk"><input type="checkbox" data-key="essl.empter.chk.dec2"><span class="ct2">선착순 증정 수량·품목 확정<span class="cd">시장 표준은 15~30명. 풋패치·승모근패치·미백크림(36,000~84,000원 상당).</span></span></label>
+        <label class="chk"><input type="checkbox" data-key="essl.empter.chk.dec3"><span class="ct2">공구 기간 확정 — 2~4일 / 연장 여부<span class="cd">사니엘 10/5~7, 플리에 12/3~6, 예레브는 12/3~14(11일), 레이디미미는 11/27~12/7 연장.</span></span></label>
+        <label class="chk"><input type="checkbox" data-key="essl.empter.chk.dec4"><span class="ct2">코페르 앰플 병행 여부<span class="cd">재고·할인 조건 확인 후 결정. 마지막 캐러셀 "함께 쓰는 루틴" 컷 제작 여부도 함께.</span></span></label>
+      </div>
+      <div class="chk-lbl">발행 전 체크리스트</div>
+      <div class="chkl">
+        <label class="chk"><input type="checkbox" data-key="essl.empter.chk.pub1"><span class="ct2">가격 표기 전 채널 통일 — 218,000 → 93,000(57%)<span class="cd">10/8엔 90,000원·84,000원 상당 증정 표기가 섞인 이력. 소비자 혼란 방지.</span></span></label>
+        <label class="chk"><input type="checkbox" data-key="essl.empter.chk.pub2"><span class="ct2">"완판·품절"은 사실 프레임으로 대체<span class="cd">실제 재고와 다르면 표시광고 이슈. "다음 오픈 미정"처럼 사실인 표현 사용.</span></span></label>
+        <label class="chk"><input type="checkbox" data-key="essl.empter.chk.pub3"><span class="ct2">성분 주의 문구 캡션 포함<span class="cd">화장품 성분(특히 비타민C·산성) 닿으면 밴드 변색, 기능엔 영향 없음 / 반드시 동봉 케이블로 충전.</span></span></label>
+        <label class="chk"><input type="checkbox" data-key="essl.empter.chk.pub4"><span class="ct2">경품 증정 표시광고·개인정보 문구 한 줄<span class="cd">당첨자 DM 처리 안내 포함. 인스타 이벤트는 경품류 표시광고 이슈 확인.</span></span></label>
+        <label class="chk"><input type="checkbox" data-key="essl.empter.chk.pub5"><span class="ct2">사용법·Q&amp;A 캐러셀 1차 제작 (2차 재활용 전제)<span class="cd">모드·강도·충전·화장품 성분 주의. 사니엘은 2차에 같은 구성 그대로 재업로드.</span></span></label>
+        <label class="chk"><input type="checkbox" data-key="essl.empter.chk.pub6"><span class="ct2">댓글 키워드 DM 응대·링크 준비<span class="cd">[중안부] 키워드 수집 → DM 발송. 사니엘 10/3 댓글 2,915건 규모의 응대가 필요.</span></span></label>
+        <label class="chk"><input type="checkbox" data-key="essl.empter.chk.pub7"><span class="ct2">오픈 후 '구매완료' 인증 유도 + 전원 하트<span class="cd">오픈 당일 저녁 릴스로 유도. 사니엘 2차 댓글 49개 대부분이 구매완료 인증.</span></span></label>
+        <label class="chk"><input type="checkbox" data-key="essl.empter.chk.pub8"><span class="ct2">마감 직후 후기 이벤트 열기<span class="cd">다음 회차 명분. 사니엘 10/10, 레이디미미 11/27 "후기 선물".</span></span></label>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><span class="no">05</span><h2>오픈 후 운영 3원칙</h2><span class="tagx">사니엘 방식</span></div>
+      <div class="rule"></div>
+      <ol class="sum">
+        <li><span class="n">1</span><h3>댓글은 '구매완료' 인증으로 유도</h3><p>그리고 <b>직접 하트를 눌러준다</b> — 사회적 증거 + 알고리즘 노출.</p></li>
+        <li><span class="n">2</span><h3>사용법 캐러셀 재활용</h3><p>1차에서 만든 사용법 캐러셀을 2차·재공구에 그대로.</p></li>
+        <li><span class="n">3</span><h3>후기 이벤트는 마감 직후에</h3><p>다음 회차 명분을 만든다(사니엘 10/10, 레이디미미 11/27).</p></li>
+      </ol>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h"><span class="no">06</span><h2>리스크 · 주의사항</h2><span class="tagx">타사에서 배운 것</span></div>
+      <div class="rule"></div>
+      <div class="risks">
+        <div class="risk"><h4><span class="rn">01</span>가격 표기 통일</h4><p>93,000원으로 나가는 곳이 대부분이지만 10/8엔 <b>90,000원</b>·일부 <b>84,000원 상당</b> 증정 표기가 섞였습니다. <b>정가 218,000원 대비 57%</b> 표기를 통일해야 소비자 혼란이 없습니다.</p></div>
+        <div class="risk"><h4><span class="rn">02</span>"완판·품절" 표현</h4><p>실제 재고와 다르면 <b>표시광고 이슈</b>가 됩니다. "다음 오픈 미정"처럼 <b>사실인 프레임</b>으로 대체 권장.</p></div>
+        <div class="risk"><h4><span class="rn">03</span>성분 주의 문구 필수</h4><p>타사 전부 캡션에 넣었습니다 — <b>화장품 성분(특히 비타민C·산성) 닿으면 밴드 변색, 기능엔 영향 없음 / 반드시 동봉 케이블로 충전</b>. 문의·클레임 방지.</p></div>
+        <div class="risk"><h4><span class="rn">04</span>경품 증정 시</h4><p>인스타 이벤트는 <b>경품류 표시광고·개인정보(당첨자 DM) 처리 문구</b>를 한 줄 넣는 편이 안전합니다.</p></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="quote">
+        <div class="eb2">한 장 요약</div>
+        <p><em>"중안부(숏안부) ➜ 15분 핸즈프리 ➜ 시술 대체"</em> 3단 소구로, D-5 예열 릴스(댓글 키워드로 링크 DM) → D-1 스펙 캐러셀 → 오전 10시 오픈 → 사용법 캐러셀 → 마감일 희소성. 오픈 후 댓글은 '구매완료'로 채우고 전부 하트.</p>
+        <div class="ln3">가격 218,000→93,000(57%) · 선착순 증정 풋패치류 · 병행은 코페르 앰플.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">
+    <b>에슬 엠프터 공구 브리핑</b> · 조사 2026-07 ~ 2026-12-17(KST) · 계정 10곳 + 작성자 미확인 8건 · 게시물 53건<br>
+    출처: 인스타그램 원문 캡션·반응 수치 + 공구 아카이브(공구픽·공구팡팡·공구잇·맘캘린더) 교차 확인. 확인 못 한 값은 – 로 표시.
+  </div>
+</main>
+
+<div class="lbox" id="lb" aria-hidden="true" role="dialog" aria-modal="true" aria-label="게시물 표지 크게 보기">
+  <span class="lbn" id="lbN"></span>
+  <button class="lbx" id="lbClose" type="button" aria-label="닫기">✕</button>
+  <button class="lbp" id="lbPrev" type="button" aria-label="이전 게시물">‹</button>
+  <figure>
+    <img id="lbImg" alt="">
+    <figcaption id="lbCap"></figcaption>
+  </figure>
+  <button class="lbnx" id="lbNext" type="button" aria-label="다음 게시물">›</button>
+</div>
+
+<script>
+/* ================= data ================= */
+var ACCOUNTS = {
+  sani:  {name:"사니엘블랑",  handle:"@sani_and_haeng",  foll:"24.5만"},
+  yoon:  {name:"윤블링",      handle:"@yoon__bling",     foll:"23.9만"},
+  vivid: {name:"비비드유니",  handle:"@vividyooni_",     foll:"29.6만"},
+  mimi:  {name:"레이디미미",  handle:"@by_ladymimi",     foll:"13.1만"},
+  pearl: {name:"예레브",      handle:"@jj.pearl",        foll:"8.4만"},
+  plie:  {name:"플리에",      handle:"@plie_maden",      foll:"23.8만"},
+  yuri:  {name:"w라벨(최유리)",handle:"@derful_yuri",    foll:"12.5만"},
+  mandeo:{name:"만더기",      handle:"@mandeogii",       foll:"약 1만"},
+  yeonah:{name:"Han yeonah",  handle:"@shortbutstunning",foll:"–"},
+  minsshop:{name:"민스샵(업체)",handle:"@minsshop_official",foll:"–"},
+  na:    {name:"작성자 미확인",handle:"–",               foll:"–"}
+};
+
+/* f: 릴스 / 캐러셀 / 미확인 · L 좋아요 C 댓글 R 리포스트 S 공유 (null = 확인 안 됨) */
+var POSTS = [
+/* ---- 사니엘블랑 12 ---- */
+{id:"sani1",a:"sani",d:"10/03",t:"18:55",f:"릴스",r:"1차",
+ hook:"중안부정병말기에서…숏안부가 되💗",
+ body:"협찬·광고·선물 아니고 내돈내산 — 2026.5.27 내 카드로 결제하고 쓰던 고능템 / 오늘도 중력에 져버린 내 얼굴 끌어올려봅니다",
+ cta:"댓글에 [숏안부] 남기면 미리 링크 DM · 월요일 오전 11시 오픈",
+ L:429,C:2915,R:14,S:425,u:"DeByS1SyCNH"},
+{id:"sani2",a:"sani",d:"10/04",t:"12:47",f:"릴스",r:"1차",
+ hook:"오픈 전 이벤트 + '동안 비율 1:1:0.8~0.9'",
+ body:"어제 올린 릴스 1개로 팔로워 1,500명↑ / 한정수량",
+ cta:"댓글에 [❤️] 하트만 → 추첨 증정",
+ L:847,C:1959,R:22,S:424,u:"DeDs-HRS5pT"},
+{id:"sani3",a:"sani",d:"10/04",t:"15:47",f:"릴스",r:"1차",
+ hook:"인중축소·거상은 못 하겠다(흉터 후기)",
+ body:"괄사·경락·안면운동기구 다 해봤는데 / 손으로 잡고 문지르거나 굴릴 필요 없이 쓰기만 하면 됨",
+ cta:"–",
+ L:656,C:643,R:21,S:663,u:"DeEBlYXyOx9"},
+{id:"sani4",a:"sani",d:"10/05",t:"11:01",f:"캐러셀",r:"1차",
+ hook:"1차 OPEN — 스펙·가격·증정 전부",
+ body:"218,000→93,000 / 선착순 20명 어성초 필리프 풋패치(84,000원 상당) / KC 인증·기내 반입·배터리까지 스펙 전부",
+ cta:"–",
+ L:281,C:103,R:null,S:null,u:"DeGFs_3ElIw"},
+{id:"sani5",a:"sani",d:"10/06",t:"20:38",f:"릴스",r:"1차",
+ hook:"댓글에 ⚡️만",
+ body:"적립금 10만원, 2만원씩 5분",
+ cta:"댓글 이벤트(⚡️)",
+ L:null,C:null,R:null,S:null,u:"DeJsiQ7yDN_"},
+{id:"sani6",a:"sani",d:"10/07",t:"10:35",f:"캐러셀",r:"1차",
+ hook:"사용법 총정리 — 모드별·자주 쓰는 단계·조작법·주의사항",
+ body:"'판매매출 2억' / '프리오더 오늘 밤 마감'",
+ cta:"Q&A 허브 역할(댓글 74)",
+ L:465,C:74,R:30,S:null,u:"DeLMUl_Espz"},
+{id:"sani7",a:"sani",d:"10/10",t:"20:57",f:"캐러셀",r:"1차",
+ hook:"엠프터 구매하신 분들! 후기 이벤트 선물 준비",
+ body:"구매자 대상 후기 이벤트 — 2차·재구매 명분",
+ cta:"후기 이벤트",
+ L:null,C:null,R:null,S:null,u:"DeUB3I-kjTr"},
+{id:"sani8",a:"sani",d:"11/15",t:"09:09",f:"릴스",r:"2차",
+ hook:"120만뷰·공유 1만·저장 8천 터진 중안부기기",
+ body:"반반테스트 / 1차 오픈 성과를 사회적 증거로 재활용",
+ cta:"–",
+ L:null,C:null,R:null,S:null,u:"DfvdbKKSLlN"},
+{id:"sani9",a:"sani",d:"11/16",t:"07:52",f:"릴스",r:"2차",
+ hook:"(모닝EVENT) 중안부 고민이신분들 손🙋🏻‍♀️",
+ body:"팔로우 필수‼️ / 오전 트래픽 확보용 모닝 이벤트",
+ cta:"댓글에 [❤️] 하트만",
+ L:null,C:null,R:null,S:null,u:"Dfx5cleyiz9"},
+{id:"sani10",a:"sani",d:"11/16",t:"10:59",f:"캐러셀",r:"2차",
+ hook:"재고 완판에 이어 프리오더까지 받았던 중안부 줄이는 치트키",
+ body:"2차 OPEN / 선착순 20명 승모근패치",
+ cta:"댓글이 '구매완료❤️' 인증판으로 바뀜(49개 중 대부분)",
+ L:230,C:49,R:7,S:null,u:"DfyO2xyElY5"},
+{id:"sani11",a:"sani",d:"11/16",t:"11:20",f:"캐러셀",r:"2차",
+ hook:"1차 사용법 캐러셀 재활용",
+ body:"같은 문구·같은 구성 그대로 재업로드 — 제작비 0",
+ cta:"–",
+ L:null,C:null,R:null,S:null,u:"DfyRO6zkr01"},
+{id:"sani12",a:"sani",d:"11/16",t:"18:33",f:"릴스",r:"2차",
+ hook:"언니와 이모를 결정하는 건…중안부 길이가 아닐까",
+ body:"저녁 트래픽용 감성 릴스",
+ cta:"–",
+ L:null,C:null,R:null,S:null,u:"DfzCwbnycpm"},
+
+/* ---- 윤블링 11 ---- */
+{id:"yoon1",a:"yoon",d:"11/11",t:"11:01",f:"릴스",r:"1차",
+ hook:"에슬 EMS 마스크 체험단 당첨자 발표",
+ body:"공구 전 워밍업 — 체험단으로 후기 미리 확보",
+ cta:"–",L:null,C:null,R:null,S:null,u:"DflXDXTBN52"},
+{id:"yoon2",a:"yoon",d:"11/12",t:"11:50",f:"릴스",r:"1차",
+ hook:"마스크 벗을 때마다 얼굴 잘못되는 줄… 얼굴 반이 날라가요",
+ body:"착용 직후 변화를 보여주는 반응형 릴스",
+ cta:"–",L:null,C:null,R:null,S:null,u:"DfoBhOVhH5w"},
+{id:"yoon3",a:"yoon",d:"11/12",t:"14:00",f:"캐러셀",r:"1차",
+ hook:"김스방이 얼굴에 살도 많고 붓기도 많고… 울쎄라해도 그렇게 좋은 편이라 리프팅 시술 많이 해봤다",
+ body:"시술 경험담으로 신뢰 + 시술 대체 소구",
+ cta:"–",L:null,C:null,R:null,S:null,u:"DfoQYqnGehS"},
+{id:"yoon4",a:"yoon",d:"11/13",t:"14:00",f:"캐러셀",r:"1차",
+ hook:"EMS 마스크 사용법 총정리 — 얼굴에 착용만 하면 알아서",
+ body:"사용법 캐러셀(2차에 재활용되는 자산)",
+ cta:"–",L:null,C:null,R:null,S:null,u:"Dfq1HfwGUVk"},
+{id:"yoon5",a:"yoon",d:"11/15",t:"21:00",f:"캐러셀",r:"1차",
+ hook:"🚨 곧 마감 🚨 이 가격에 이 정도면 하나쯤 쟁여둘 만",
+ body:"1차 마감 임박 카피 — 이 게시물 기준 1차는 11/16 이전 마감으로 보임(추정)",
+ cta:"–",L:null,C:null,R:null,S:null,u:"Dfwu02VGRKR"},
+{id:"yoon6",a:"yoon",d:"12/14",t:"18:10",f:"릴스",r:"2차",
+ hook:"2차 체험단 당첨자 2명 발표",
+ body:"2차 오픈 전 워밍업",
+ cta:"–",L:null,C:null,R:null,S:null,u:"Dg7GdmsBRfV"},
+{id:"yoon7",a:"yoon",d:"12/15",t:"18:12",f:"릴스",r:"2차",
+ hook:"집에서 딱 15분, 손 하나 안 대고 중안부부터 턱선까지 쫙- 끌올",
+ body:"'벗고 나면 얼굴이 진짜 가벼워져요' — 15분·핸즈프리 소구",
+ cta:"–",L:null,C:null,R:null,S:null,u:"Dg9rbDShw2T"},
+{id:"yoon8",a:"yoon",d:"12/15",t:"",f:"릴스",r:"2차",
+ hook:"손이 너무 자유로우니까 마스크 차고 있는 것도 까먹는 거 있죠?",
+ body:"핸즈프리 장면 실증",
+ cta:"–",L:null,C:null,R:null,S:null,u:"Dg8515chsEH"},
+{id:"yoon9",a:"yoon",d:"12/16",t:"14:00",f:"캐러셀",r:"2차",
+ hook:"블링님들 더 궁금한 거 있나요? 칼답갈께여 #ems마스크 #에슬",
+ body:"D-1 Q&A 캐러셀 — 질문을 미리 받아 문의 흡수",
+ cta:"댓글 Q&A 유도",
+ L:null,C:null,R:null,S:null,u:"Dg_zahomdgU"},
+{id:"yoon10",a:"yoon",d:"12/16",t:"22:20",f:"캐러셀",r:"2차",
+ hook:"D-1 예열 이미지",
+ body:"오픈 전날 밤 예열",
+ cta:"–",L:null,C:null,R:null,S:null,u:"DhAspsxmUZo"},
+{id:"yoon11",a:"yoon",d:"12/17",t:"11:00",f:"캐러셀",r:"2차",
+ hook:"#오픈완료 … 길어 보이는 중안부부터 무너진 턱선, 이중턱까지!!!",
+ body:"인체적용시험 2주 결과: 턱 피부 탄력 103.57% · 늘어진 피부 103.45% · 이중턱 103.64% · 저자극 0.00 / 4모드 5단계 / 218,000→93,000",
+ cta:"선착순 20명 풋패치",
+ L:null,C:null,R:null,S:null,u:"DhCDmHSGTWN",x:"오늘 11:00 오픈 — 반응 수치는 오픈 직후라 아직 확인 전"},
+
+/* ---- 비비드유니 2 ---- */
+{id:"vivid1",a:"vivid",d:"12/07",t:"08:41",f:"캐러셀",r:"",
+ hook:"살찐 것도 아닌데 나이 들수록 왜 얼굴이 길고 넓어 보일까요? 특히 중안부!",
+ body:"내 중안부 5가지 체크리스트 ①EMS+미세전류 ②3WAY ③좌우 동시 ④4모드 5단계 ⑤손 안 쓰고 15분 / '잠시 후 오전 10시 OPEN'",
+ cta:"게시 후 사용법 캐러셀로 Q&A 흡수",
+ L:null,C:37,R:1,S:null,u:"DgoDw31k3ba",x:"좋아요 비공개 계정"},
+{id:"vivid2",a:"vivid",d:"12/08",t:"12:00",f:"릴스",r:"",
+ hook:"오늘 엠프터 받으실 공주들 많으실텐데요 사용법 나갑니다💜",
+ body:"EMS는 전기 자극으로 근육의 수축·이완… (원문 표기는 '피드/릴스')",
+ cta:"–",L:null,C:null,R:null,S:null,u:"Dgq_TMNE7G8",x:"형식 표기가 '피드/릴스'로 혼재 — 릴스로 분류"},
+
+/* ---- 레이디미미 6 ---- */
+{id:"mimi1",a:"mimi",d:"11/24",t:"23:18",f:"릴스",r:"",
+ hook:"말이 더 필요해 안 필요해… 찐 놀래서",
+ body:"사용 직후 반응형 릴스",
+ cta:"–",L:null,C:null,R:null,S:null,u:"DgIJxNvvS-D",x:"좋아요 비공개 계정"},
+{id:"mimi2",a:"mimi",d:"11/26",t:"15:40",f:"릴스",r:"",
+ hook:"한 번 해주고, 공구 열리면 사줄게 하고 안 사주는 중에 ㅋㅋ 엠프터한지 2일차 4일차 때 감탄하는 순간",
+ body:"사용 중 후기형 — 2일차·4일차 감탄 시점을 나눠서",
+ cta:"–",L:null,C:null,R:null,S:null,u:"DgMe8aHv6yj"},
+{id:"mimi3",a:"mimi",d:"11/27",t:"22:12",f:"릴스",r:"",
+ hook:"15분 거상:엠프터 오늘부터 쓰시는 분 많으시죠 후기 선물 쏩니다아🎁",
+ body:"후기 선물 이벤트 — 마감 후 다음 회차 명분",
+ cta:"후기 인증 유도",
+ L:null,C:null,R:null,S:null,u:"DgPwnsCpaQN"},
+{id:"mimi4",a:"mimi",d:"11/25~30",t:"",f:"캐러셀",r:"",
+ hook:"(캡션 미노출)",
+ body:"공구 기간 내 슬라이드(가격표·혜택 이미지)",
+ cta:"–",L:null,C:null,R:null,S:null,u:"DgL6kzwlExg",x:"그리드에서 캡션이 노출되지 않아 확정 못 함"},
+{id:"mimi5",a:"mimi",d:"11/25~30",t:"",f:"캐러셀",r:"",
+ hook:"(캡션 미노출)",
+ body:"공구 기간 내 슬라이드(가격표·혜택 이미지)",
+ cta:"–",L:null,C:null,R:null,S:null,u:"DgPERIFlLMz",x:"그리드에서 캡션이 노출되지 않아 확정 못 함"},
+{id:"mimi6",a:"mimi",d:"11/25~30",t:"",f:"캐러셀",r:"",
+ hook:"(캡션 미노출)",
+ body:"공구 기간 내 슬라이드(가격표·혜택 이미지)",
+ cta:"–",L:null,C:null,R:null,S:null,u:"DgSZ7W4FI92",x:"그리드에서 캡션이 노출되지 않아 확정 못 함"},
+
+/* ---- 예레브 3 ---- */
+{id:"pearl1",a:"pearl",d:"12/02",t:"20:02",f:"릴스",r:"",
+ hook:"홈케어 기기부터 시술까지 수천 쓴 사람… 분석화학 전공이라 유명하다고 좋다고 안 믿는다",
+ body:"전공자 신뢰 — 이름값이 아니라 원리로 판단",
+ cta:"–",L:null,C:null,R:null,S:null,u:"DgcZqdLROYt",x:"좋아요 비공개 계정"},
+{id:"pearl2",a:"pearl",d:"12/02",t:"22:19",f:"캐러셀",r:"",
+ hook:"솔직히 9만원대에 3가지 관리가🔥 갓성비 아닌가요 ㅠㅠ 그냥 시중의 EMS 아니고",
+ body:"EMS+미세전류 / 롱안부·팔자 고민 / 입에 물고 하는 운동기기·문지르는 EMS·시술 다 해봤는데 제 기준 효과 체감 1위 / 한쪽만 써봐도 눈에 보임",
+ cta:"–",L:null,C:11,R:4,S:null,u:"DgcpX1FkXhi"},
+{id:"pearl3",a:"pearl",d:"12/02",t:"23:31",f:"캐러셀",r:"",
+ hook:"마감 전 문의가🔥 Q&A & 시술·성형 시 사용 전 체크",
+ body:"마감 직전 질문 폭주 → Q&A로 문의 흡수",
+ cta:"댓글 Q&A",
+ L:null,C:null,R:null,S:null,u:"DgcxqLNEdxX"},
+
+/* ---- 플리에 4 ---- */
+{id:"plie1",a:"plie",d:"12/01",t:"20:12",f:"릴스",r:"",
+ hook:"요즘따라 인중 수술했냐고 많이 물어보시는데 진짜 안했습니다!!!",
+ body:"'수술했냐'는 질문을 후킹으로 쓰는 반응형 릴스",
+ cta:"–",L:null,C:null,R:null,S:null,u:"DgZ1-qFzabv"},
+{id:"plie2",a:"plie",d:"12/02",t:"11:59",f:"릴스",r:"",
+ hook:"집에서 15분, 셀프거상 중안부·이중턱·사각턱까지",
+ body:"15분·3WAY를 한 줄에",
+ cta:"–",L:null,C:null,R:null,S:null,u:"DgbiZnhxy3G"},
+{id:"plie3",a:"plie",d:"12/03",t:"17:45",f:"릴스",r:"",
+ hook:"엠프터 주문 폭주🔥 오늘 중으로 품절될 것 같아요…",
+ body:"중안부만 되는 거 아니고 사각턱·이중턱까지 / 괄사로 풀기만 하지 마시고 EMS로 운동 / 오늘 주문은 내일 발송 / 다음 오픈 미정",
+ cta:"–",L:234,C:41,R:6,S:115,u:"DgeuzDBBUXS"},
+{id:"plie4",a:"plie",d:"12/06",t:"19:04",f:"캐러셀",r:"",
+ hook:"⚠️ 중안부 디바이스 오늘 마감!!!",
+ body:"집에서 15분으로 셀프 거상 / 미세전류+EMS로 얼굴 근육을 움직여",
+ cta:"–",L:null,C:null,R:null,S:null,u:"DgmmSBwEcoB"},
+
+/* ---- w라벨 4 ---- */
+{id:"yuri1",a:"yuri",d:"10/17",t:"",f:"릴스",r:"",
+ hook:"2023년 w라벨에서 소개해드렸던 이중턱 EMS 기억나세요? 2023년 3차까지 수천 분이…",
+ body:"2023년부터 판매한 브랜드 신뢰 — 재구매 고객 대상 소구",
+ cta:"–",L:null,C:null,R:null,S:null,u:"DemCBsrBmAw",x:"좋아요 비공개 계정"},
+{id:"yuri2",a:"yuri",d:"10/18",t:"",f:"릴스",r:"",
+ hook:"2023년에 저를 보신 고객님들이 이중턱 EMS 주문… 아직도 잘 쓰신다",
+ body:"장기 사용 후기로 내구성 신뢰",
+ cta:"–",L:null,C:null,R:null,S:null,u:"Deonf5yhwdv"},
+{id:"yuri3",a:"yuri",d:"10/20",t:"",f:"릴스",r:"",
+ hook:"중안부 길기로는 둘째가라면 서러운 저예요!",
+ body:"셜록뷰티 컨설팅에서도 중안부가 긴 편이라더라 — 셀프 진단형",
+ cta:"–",L:null,C:null,R:null,S:null,u:"DesvsvjB7cZ"},
+{id:"yuri4",a:"yuri",d:"10/22",t:"",f:"캐러셀",r:"",
+ hook:"중안부 줄여주는 EMS 오늘 마지막 날🔔",
+ body:"'몇백만원짜리 디바이스 사면 뭐해요' 손으로 계속 굴려줘야 하고 무겁고 — 고가 기기 대체",
+ cta:"–",L:null,C:null,R:null,S:null,u:"DeypTjsgcno"},
+
+/* ---- 만더기 1 ---- */
+{id:"mandeo1",a:"mandeo",d:"11/22",t:"12:11",f:"릴스",r:"",
+ hook:"본품 증정 이벤트까지 ‼️ 나만큼 중안부로 스트레스 받는다?",
+ body:"'18차 완판되는데는 이유가 있네요' / 에슬 공식몰 제휴 광고('광고' 표기 + @essl_official 공동작업자) / 링크에 utm_term=mandeogii · utm_content=ya_m_em_261117_01(11/17 캠페인 코드)",
+ cta:"댓글 '디바이스' → 댓글 단 사람 전원 비밀 할인링크 DM / 팔로워 1명 본품 증정",
+ L:134,C:94,R:null,S:null,u:"DgA2EJbgIAM",x:"공구가 아닌 에슬 공식몰 제휴 광고"},
+
+/* ---- 한연아 1 ---- */
+{id:"yeonah1",a:"yeonah",d:"8/24",t:"10:00",f:"릴스",r:"",
+ hook:"10시부터 엠프터 시작이에요 57%할인…",
+ body:"얼굴 PT 15분 / 피부과 예약·이동·회복기간 없이, 다운타임 없음 / 44세 되면서 처진 턱선·내려온 중안부가 먼저 보이더라 / 좌우 균일 전류로 비대칭 교정",
+ cta:"고정댓글로 미백크림 재공구 요청 유도 / 선착순 30명 브라이트닝 미백크림(기미크림) 증정",
+ L:null,C:8,R:1,S:null,u:"DcZyiN6kwXg"},
+
+/* ---- 민스샵 1 ---- */
+{id:"mins1",a:"minsshop",d:"7/23",t:"",f:"미확인",r:"",
+ hook:"민스샵에서 첫 프로모션 오픈했어요! 궁금한 점은 언제든 문의",
+ body:"업체 계정의 첫 프로모션 — 인플루언서 공구가 아닌 업체 판매",
+ cta:"문의 유도",
+ L:null,C:8,R:4,S:null,u:"DbITW9IgRzH",x:"인플루언서 공구가 아닌 업체 계정 판매(형식 미확인)"},
+
+/* ---- 작성자 미확인 8 ---- */
+{id:"na1",a:"na",d:"8/14",t:"",f:"미확인",r:"",
+ hook:"(캡션 없음)",
+ body:"엠프터 키워드 검색에 노출됐으나 캡션이 없어 계정을 확정하지 못함",
+ cta:"–",L:null,C:null,R:null,S:null,u:"DcA0EusS_TQ"},
+{id:"na2",a:"na",d:"8/23",t:"",f:"미확인",r:"",
+ hook:"엠프터 2차 공구는 내일 오전 10시부터",
+ body:"오픈 전날 예고",
+ cta:"–",L:null,C:null,R:null,S:null,u:"DcYe-LkieQj"},
+{id:"na3",a:"na",d:"9/2",t:"",f:"미확인",r:"",
+ hook:"엠프터 마지막 날",
+ body:"마감일 게시물",
+ cta:"–",L:null,C:null,R:null,S:null,u:"DcxHUcJiS1H"},
+{id:"na4",a:"na",d:"9/14",t:"",f:"미확인",r:"",
+ hook:"(캡션 없음)",
+ body:"9/14 라운드 — 작성자 미확인",
+ cta:"–",L:null,C:null,R:null,S:null,u:"DdQ5bBqSVrD"},
+{id:"na5",a:"na",d:"10/29",t:"",f:"미확인",r:"",
+ hook:"OPEN + 선착순 이벤트, 잠시 후 11시 오픈",
+ body:"오전 11시 오픈 + 선착순 이벤트",
+ cta:"–",L:null,C:7,R:2,S:null,u:"DfD4kfvkiq1",x:"표지 수집하며 원문 확인 — 실제 작성자는 @kimmm_nim(킴님). 위 '작성자 미확인'은 이전 조사 분류 그대로 둠"},
+{id:"na6",a:"na",d:"11/26",t:"",f:"미확인",r:"",
+ hook:"사용법 안내",
+ body:"사용법 게시물",
+ cta:"–",L:null,C:null,R:null,S:null,u:"DgNTzqhEgAp"},
+{id:"na7",a:"na",d:"12/04",t:"",f:"미확인",r:"",
+ hook:"완전 효율충… 핸드폰·청소·설거지하면서 관리",
+ body:"핸즈프리 일상 장면 실증",
+ cta:"–",L:null,C:null,R:null,S:null,u:"DghwN82ETtf"},
+{id:"na8",a:"na",d:"12/11",t:"",f:"미확인",r:"",
+ hook:"(캡션 없음)",
+ body:"12/11 라운드 — 작성자 미확인",
+ cta:"–",L:null,C:null,R:null,S:null,u:"DgzHYL3Iz6a"}
+];
+
+/* ================= helpers ================= */
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function num(n){return n==null?null:n.toLocaleString("en-US");}
+function fmtClass(f){return f==="릴스"?"r":(f==="캐러셀"?"c":"n");}
+function thumbSrc(u){return "thumbs/" + u + ".jpg";}
+function altOf(p){var a=ACCOUNTS[p.a];return a.name + " " + p.d + " " + (p.f||"게시물") + " 표지";}
+
+/* ================= tabs ================= */
+var tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
+var panels = Array.prototype.slice.call(document.querySelectorAll(".panel"));
+function showTab(id){
+  panels.forEach(function(p){ p.classList.toggle("on", p.id===id); });
+  tabs.forEach(function(t){ t.setAttribute("aria-selected", String(t.dataset.tab===id)); });
+  try{ sessionStorage.setItem("essl.empter.tab", id); }catch(e){}
+  window.scrollTo({top:0, behavior:"instant" in window ? "auto" : "auto"});
+}
+tabs.forEach(function(t){
+  t.addEventListener("click", function(){ showTab(t.dataset.tab); });
+});
+try{
+  var saved = sessionStorage.getItem("essl.empter.tab");
+  if(saved && document.getElementById(saved)) showTab(saved);
+}catch(e){}
+
+/* ================= archive ================= */
+var state = {fmt:"all", acct:"all", q:""};
+var postsEl = document.getElementById("posts");
+var chipsEl = document.getElementById("acctChips");
+
+document.getElementById("ctAll").textContent = POSTS.length;
+document.getElementById("ctReel").textContent = POSTS.filter(function(p){return p.f==="릴스";}).length;
+document.getElementById("ctCar").textContent = POSTS.filter(function(p){return p.f==="캐러셀";}).length;
+
+/* account chips */
+var acctKeys = Object.keys(ACCOUNTS).filter(function(k){ return POSTS.some(function(p){return p.a===k;}); });
+var chipHtml = '<button class="chip" aria-pressed="true" data-a="all">전체 계정<span class="k">' + POSTS.length + '</span></button>';
+acctKeys.forEach(function(k){
+  var n = POSTS.filter(function(p){return p.a===k;}).length;
+  chipHtml += '<button class="chip" aria-pressed="false" data-a="' + k + '">' + esc(ACCOUNTS[k].name) + '<span class="k">' + n + '</span></button>';
+});
+chipsEl.innerHTML = chipHtml;
+
+function matches(p){
+  if(state.fmt !== "all"){
+    if(state.fmt === "릴스" && p.f !== "릴스") return false;
+    if(state.fmt === "캐러셀" && p.f !== "캐러셀") return false;
+  }
+  if(state.acct !== "all" && p.a !== state.acct) return false;
+  if(state.q){
+    var a = ACCOUNTS[p.a];
+    var hay = [a.name, a.handle, p.hook, p.body, p.cta, p.d, p.r, p.f].join(" ").toLowerCase();
+    if(hay.indexOf(state.q.toLowerCase()) < 0) return false;
+  }
+  return true;
+}
+
+function render(){
+  var shown = 0;
+  var byId = {};
+  POSTS.forEach(function(p){ byId[p.id] = matches(p); if(byId[p.id]) shown++; });
+  Array.prototype.forEach.call(postsEl.querySelectorAll("article.post"), function(el){
+    el.classList.toggle("hidden", !byId[el.dataset.id]);
+  });
+  document.getElementById("fcount").innerHTML = "<b>" + shown + "</b>건 표시 중" + (shown !== POSTS.length ? " (전체 " + POSTS.length + "건)" : "");
+  document.getElementById("empty").classList.toggle("hidden", shown > 0);
+}
+
+document.querySelectorAll("#fmtSeg button").forEach(function(b){
+  b.addEventListener("click", function(){
+    state.fmt = b.dataset.f;
+    document.querySelectorAll("#fmtSeg button").forEach(function(x){ x.setAttribute("aria-pressed", String(x===b)); });
+    render();
+  });
+});
+chipsEl.addEventListener("click", function(e){
+  var b = e.target.closest(".chip"); if(!b) return;
+  state.acct = b.dataset.a;
+  Array.prototype.forEach.call(chipsEl.querySelectorAll(".chip"), function(x){ x.setAttribute("aria-pressed", String(x===b)); });
+  render();
+});
+var qEl = document.getElementById("q"), searchBox = document.getElementById("searchBox");
+qEl.addEventListener("input", function(){
+  state.q = qEl.value.trim();
+  searchBox.classList.toggle("has", !!state.q);
+  render();
+});
+document.getElementById("clr").addEventListener("click", function(){
+  qEl.value = ""; state.q = ""; searchBox.classList.remove("has"); render(); qEl.focus();
+});
+render();
+
+/* ================= gallery ================= */
+var BYCODE = {};
+POSTS.forEach(function(p){ BYCODE[p.u] = p; });
+var galEl = document.getElementById("gal");
+if(galEl){
+  galEl.innerHTML = POSTS.map(function(p){
+    var a = ACCOUNTS[p.a];
+    return '<button class="gt" type="button" data-lb="' + esc(p.u) + '" aria-label="' + esc(altOf(p)) + ' 크게 보기">' +
+      '<img src="' + esc(thumbSrc(p.u)) + '" loading="lazy" decoding="async" alt="' + esc(altOf(p)) + '">' +
+      '<span class="gf">' + esc(p.f === "릴스" ? "릴스" : (p.f === "캐러셀" ? "캐러셀" : "–")) + '</span>' +
+      '<span class="gd">' + esc(p.d) + '</span></button>';
+  }).join("");
+}
+
+/* ================= lightbox ================= */
+var lbEl = document.getElementById("lb");
+var lbImg = document.getElementById("lbImg");
+var lbCap = document.getElementById("lbCap");
+var lbN = document.getElementById("lbN");
+var lbPrev = document.getElementById("lbPrev");
+var lbNext = document.getElementById("lbNext");
+var lbCodes = POSTS.map(function(p){ return p.u; });
+var lbAt = -1;
+
+function openLb(code, list){
+  var p = BYCODE[code]; if(!p) return;
+  if(list && list.length){ lbCodes = list; }
+  lbAt = lbCodes.indexOf(code);
+  if(lbAt < 0){ lbCodes = POSTS.map(function(x){ return x.u; }); lbAt = lbCodes.indexOf(code); }
+  drawLb();
+  lbEl.classList.add("on");
+  lbEl.setAttribute("aria-hidden", "false");
+  try{ document.body.style.overflow = "hidden"; }catch(e){}
+}
+function drawLb(){
+  var code = lbCodes[lbAt];
+  var p = BYCODE[code]; if(!p) return;
+  var a = ACCOUNTS[p.a];
+  lbImg.src = thumbSrc(code);
+  lbImg.alt = altOf(p);
+  lbN.textContent = (lbAt + 1) + " / " + lbCodes.length;
+  lbCap.innerHTML = '<b>' + esc(a.name) + '</b>' +
+    (a.handle && a.handle !== "–" ? ' <span style="color:#9AA7B8">' + esc(a.handle) + '</span>' : '') +
+    '<span class="meta">' + esc(p.d) + (p.t ? " " + esc(p.t) : "") + ' · ' + esc(p.f) + (p.r ? " · " + esc(p.r) : '') + '</span>' +
+    '<span style="display:block;margin-top:6px">' + esc(p.hook) + '</span>' +
+    '<a href="https://www.instagram.com/p/' + esc(code) + '/" target="_blank" rel="noopener">인스타 원문 열기 ↗</a>';
+  lbPrev.hidden = lbCodes.length < 2;
+  lbNext.hidden = lbCodes.length < 2;
+}
+function moveLb(step){
+  if(lbCodes.length < 2) return;
+  lbAt = (lbAt + step + lbCodes.length) % lbCodes.length;
+  drawLb();
+}
+function closeLb(){
+  lbEl.classList.remove("on");
+  lbEl.setAttribute("aria-hidden", "true");
+  try{ document.body.style.overflow = ""; }catch(e){}
+  lbAt = -1;
+}
+document.addEventListener("click", function(e){
+  var b = e.target.closest ? e.target.closest("[data-lb]") : null;
+  if(b){ e.preventDefault(); openLb(b.dataset.lb, null); return; }
+});
+document.getElementById("lbClose").addEventListener("click", closeLb);
+lbPrev.addEventListener("click", function(e){ e.stopPropagation(); moveLb(-1); });
+lbNext.addEventListener("click", function(e){ e.stopPropagation(); moveLb(1); });
+lbEl.addEventListener("click", function(e){
+  if(e.target === lbEl || e.target.tagName === "FIGURE") closeLb();
+});
+document.addEventListener("keydown", function(e){
+  if(!lbEl.classList.contains("on")) return;
+  if(e.key === "Escape") closeLb();
+  else if(e.key === "ArrowLeft") moveLb(-1);
+  else if(e.key === "ArrowRight") moveLb(1);
+});
+
+/* ================= copy drafts ================= */
+var CUTS = [
+  {w:"D-5",lb:"문제 제기·공감",nm:"릴스",
+   go:"손 아프고 귀찮던 괄사 이야기로 시작",
+   t:"중안부 길어서 늘 이모 소리 듣는 사람?… 나 3년 동안 괄사만 했다. 손 아프고 귀찮고 결국 안 하더라"},
+  {w:"D-3",lb:"내돈내산 후기 + 댓글 키워드",nm:"릴스",
+   go:"댓글 [중안부] → 링크 DM",
+   t:"광고 아니고 내 돈 주고 산 거. 댓글에 [중안부] 남겨주면 내가 쓴 순서/링크 먼저 보내줄게"},
+  {w:"D-2",lb:"시술 공포·대체",nm:"릴스",
+   go:"흉터 후기 보고 접은 사람 프레임",
+   t:"리프팅 시술 상담 갔다가 흉터 후기 보고 접은 사람… 이건 붙이고 15분이면 끝"},
+  {w:"D-1",lb:"스펙·가격·증정 확정",nm:"캐러셀",
+   go:"{ } 값은 회의에서 확정",
+   t:"정상가 218,000 → 공구가 93,000(57%) / 구성 / 선착순 {N}명 증정 / 오픈 {요일} 오전 10시"},
+  {w:"D-DAY 오전",lb:"오픈 + 모닝 이벤트",nm:"캐러셀+릴스",
+   go:"경품은 광고 심의·표시 이슈 확인",
+   t:"지금 오픈됐어요. 오늘 오전까지 댓글 [오픈] 남긴 분께 {경품} 선물"},
+  {w:"D-DAY 저녁",lb:"구매 인증 유도",nm:"릴스",
+   go:"'구매완료' 댓글 + 전원 하트",
+   t:"구매완료 남겨주면 내가 다 하트 찍어줌 ㅋㅋ 지금 {N}개 왔어요"},
+  {w:"D+1",lb:"사용법·Q&A 허브",nm:"캐러셀",
+   go:"2차에 그대로 재활용할 자산",
+   t:"받고 나서 헷갈리는 거 총정리 — 모드/강도/충전/화장품 성분 주의"},
+  {w:"마감일",lb:"마감·희소성",nm:"릴스/캐러셀",
+   go:"'다음 오픈 미정'은 사실 프레임",
+   t:"오늘 자정 마감. 다음 오픈 미정이래요. 반쪽만 써본 후기도 올렸으니까 보고 결정해"}
+];
+var cutsEl = document.getElementById("cuts");
+cutsEl.innerHTML = CUTS.map(function(c,i){
+  return '<div class="cut"><div class="ch"><span class="when">' + esc(c.w) + '</span>' +
+    '<span class="lb">' + esc(c.lb) + '</span><span class="nm">' + esc(c.nm) + '</span></div>' +
+    '<div class="cp"><span class="go">' + esc(c.go) + '</span><span data-copy="' + i + '">' + esc(c.t) + '</span></div>' +
+    '<div class="bp"><button class="btn pri" data-cp="' + i + '">카피 복사</button>' +
+    '<span class="done hidden" data-ok="' + i + '">복사됨</span></div></div>';
+}).join("");
+
+function flash(i, msg){
+  var el = cutsEl.querySelector('[data-ok="' + i + '"]');
+  if(!el) return;
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(el._t);
+  el._t = setTimeout(function(){ el.classList.add("hidden"); }, 1600);
+}
+function legacyCopy(text){
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly","");
+  ta.style.position = "fixed";
+  ta.style.top = "0"; ta.style.left = "0";
+  ta.style.width = "1px"; ta.style.height = "1px";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  var ok = false;
+  try{
+    ta.focus(); ta.select();
+    ta.setSelectionRange(0, ta.value.length);
+    ok = document.execCommand("copy");
+  }catch(e){ ok = false; }
+  document.body.removeChild(ta);
+  return ok;
+}
+cutsEl.addEventListener("click", function(e){
+  var b = e.target.closest("[data-cp]"); if(!b) return;
+  var i = +b.dataset.cp;
+  var text = CUTS[i].t;
+  function selectText(){
+    var el = cutsEl.querySelector('[data-copy="' + i + '"]');
+    if(!el) return;
+    try{
+      var r = document.createRange();
+      r.selectNodeContents(el);
+      var s = window.getSelection();
+      s.removeAllRanges(); s.addRange(r);
+    }catch(err){}
+  }
+  function fallback(){
+    if(legacyCopy(text)){ flash(i, "복사됨"); return; }
+    selectText();
+    flash(i, "길게 눌러 복사해줘");
+  }
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ flash(i, "복사됨"); }, fallback);
+    }else{ fallback(); }
+  }catch(err){ fallback(); }
+});
+
+/* ================= checklist (localStorage, 개별 키) ================= */
+document.querySelectorAll(".chk input[data-key]").forEach(function(inp){
+  var k = inp.dataset.key;
+  try{
+    if(localStorage.getItem(k) === "1") inp.checked = true;
+  }catch(e){}
+  inp.addEventListener("change", function(){
+    try{
+      if(inp.checked) localStorage.setItem(k, "1");
+      else localStorage.removeItem(k);
+    }catch(e){}
+  });
+});
+</script>
+</body>
+</html>
